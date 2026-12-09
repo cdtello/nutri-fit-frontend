@@ -1,6 +1,6 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import { Header, Footer } from "../components/shared";
+import { Header, Footer, PwaProvider } from "../components/shared";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -17,6 +17,20 @@ export const metadata: Metadata = {
   title: "NutriFit - Tu plataforma de bienestar integral",
   description: "Plataforma integral para un estilo de vida saludable con nutrición personalizada, entrenamientos efectivos y seguimiento completo.",
   keywords: "nutrición, fitness, salud, bienestar, entrenamiento, dieta",
+  manifest: "/manifest.webmanifest",
+  icons: {
+    icon: "/nutrifit-icon.svg",
+    apple: "/icons/apple-touch-icon.png",
+  },
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "NutriFit",
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#2563eb",
 };
 
 export default function RootLayout({
@@ -29,6 +43,7 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
+        <PwaProvider />
         {/* Navigation Header */}
         <Header />
 

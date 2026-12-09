@@ -16,6 +16,11 @@ export interface User {
     phone?: string;          // Teléfono (opcional)
     location?: string;       // Ubicación (opcional)
     specialties?: string[];  // Lista de especialidades (opcional)
+    fitnessGoal?: string;
+    activityLevel?: string;
+    age?: number;
+    heightCm?: number;
+    weightKg?: number;
     stats?: UserStats;       // Estadísticas del usuario (opcional)
 }
 
