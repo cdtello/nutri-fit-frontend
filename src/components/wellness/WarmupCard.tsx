@@ -143,7 +143,7 @@ export default function WarmupCard({
 
   return (
     <article
-      className={`overflow-hidden rounded-2xl border shadow-sm transition-colors ${mobileFocusMode ? "max-sm:fixed max-sm:inset-0 max-sm:z-[80] max-sm:h-[100dvh] max-sm:overflow-y-auto max-sm:overscroll-contain max-sm:rounded-none max-sm:border-0 max-sm:ring-0" : ""} ${isDone ? "border-emerald-400 bg-emerald-50 ring-2 ring-emerald-200" : isCanceled ? "border-slate-300 bg-slate-100 opacity-80" : timerState === "running" ? "border-emerald-500 bg-emerald-50 ring-2 ring-emerald-200" : "border-amber-300 bg-amber-50/50"}`}
+      className={`overflow-hidden rounded-2xl border shadow-sm transition-colors ${mobileFocusMode ? "max-sm:min-h-[100dvh] max-sm:rounded-none max-sm:border-0 max-sm:ring-0" : ""} ${isDone ? "border-emerald-400 bg-emerald-50 ring-2 ring-emerald-200" : isCanceled ? "border-slate-300 bg-slate-100 opacity-80" : timerState === "running" ? "border-emerald-500 bg-emerald-50 ring-2 ring-emerald-200" : "border-amber-300 bg-amber-50/50"}`}
     >
       <header
         className={`flex flex-wrap items-center justify-between gap-3 border-b px-5 py-4 ${isDone ? "border-emerald-200 bg-emerald-100" : isCanceled ? "border-slate-300 bg-slate-200" : "border-amber-200 bg-amber-100"}`}

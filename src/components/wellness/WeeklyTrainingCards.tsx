@@ -14,6 +14,7 @@ import {
 import TrainingBlock from "./TrainingBlock";
 import WarmupCard from "./WarmupCard";
 import ExercisePicker from "./ExercisePicker";
+import ActiveBlockStage from "./ActiveBlockStage";
 
 export default function WeeklyTrainingCards({
   plan,
@@ -304,128 +305,154 @@ export default function WeeklyTrainingCards({
           </p>
         )}
 
-        {session.warmup && (
-          <div
-            data-workout-key="warmup"
-            className={`scroll-mt-20 sm:scroll-mt-24 ${activeBlockKey && activeBlockKey !== "warmup" ? "max-sm:hidden" : ""}`}
-          >
-            <WarmupCard
-              warmup={session.warmup}
-              options={plan.cardioOptions ?? []}
-              cardioPresentation={plan.presentation.cardio}
+        {session.warmup &&
+          (!activeBlockKey || activeBlockKey === "warmup") && (
+            <ActiveBlockStage
+              active={activeBlockKey === "warmup"}
+              key="warmup"
+            >
+              <div data-workout-key="warmup">
+                <WarmupCard
+                  warmup={session.warmup}
+                  options={plan.cardioOptions ?? []}
+                  cardioPresentation={plan.presentation.cardio}
+                  disabled={
+                    busy ||
+                    (!onChangeCardio && !onChangeCardioSettings) ||
+                    workout?.status === "completed"
+                  }
+                  status={statusFor("warmup")}
+                  onSelect={(machine) =>
+                    onChangeCardioSettings
+                      ? onChangeCardioSettings({
+                          machine: machine as
+                            | "treadmill"
+                            | "bike"
+                            | "elliptical"
+                            | "stairs",
+                        })
+                      : Promise.resolve(
+                          onChangeCardio?.(
+                            machine as TrainingPlan["cardioMachine"],
+                          ),
+                        )
+                  }
+                  onStatusChange={(status) =>
+                    changeBlockStatus("warmup", status)
+                  }
+                  onFocusChange={setActiveBlockKey}
+                />
+              </div>
+            </ActiveBlockStage>
+          )}
+
+        {blocks
+          .filter(
+            ({ block }) =>
+              !activeBlockKey || activeBlockKey === `strength:${block.index}`,
+          )
+          .map(({ block, exercises }) => (
+            <ActiveBlockStage
+              key={`${session.day}-${block.index}`}
+              active={activeBlockKey === `strength:${block.index}`}
+            >
+              <div data-workout-key={`strength:${block.index}`}>
+                <TrainingBlock
+                  block={block}
+                  exercises={exercises}
+                  presentation={plan.presentation}
+                  busy={busy}
+                  status={statusFor(`strength:${block.index}`)}
+                  onSaveMax={onSaveMax}
+                  onChangeLoadMode={onChangeLoadMode}
+                  onRequestReplace={setReplacementTarget}
+                  onStatusChange={(status) =>
+                    changeBlockStatus(`strength:${block.index}`, status)
+                  }
+                  onFocusChange={setActiveBlockKey}
+                />
+              </div>
+            </ActiveBlockStage>
+          ))}
+
+        {session.cardio?.estimatedCalories &&
+          (!activeBlockKey || activeBlockKey === "cardio") && (
+            <ActiveBlockStage
+              active={activeBlockKey === "cardio"}
+              key="cardio"
+            >
+              <div data-workout-key="cardio">
+                <WarmupCard
+                  mode="cardio"
+                  warmup={{
+                    machine: session.cardio.machine,
+                    minutes: session.cardio.minutes,
+                    pace: session.cardio.pace,
+                    estimatedCalories: session.cardio.estimatedCalories,
+                    mode: session.cardio.mode,
+                    intensity: session.cardio.intensity,
+                    hitLevel: session.cardio.hitLevel,
+                    hitDuration: session.cardio.hitDuration,
+                    intervals: session.cardio.intervals,
+                  }}
+                  options={plan.cardioOptions ?? []}
+                  cardioPresentation={plan.presentation.cardio}
+                  disabled={
+                    busy ||
+                    (!onChangeCardio && !onChangeCardioSettings) ||
+                    workout?.status === "completed"
+                  }
+                  status={statusFor("cardio")}
+                  onSelect={(machine) =>
+                    onChangeCardioSettings
+                      ? onChangeCardioSettings({
+                          machine: machine as
+                            | "treadmill"
+                            | "bike"
+                            | "elliptical"
+                            | "stairs",
+                        })
+                      : Promise.resolve(
+                          onChangeCardio?.(
+                            machine as TrainingPlan["cardioMachine"],
+                          ),
+                        )
+                  }
+                  onCardioSettings={onChangeCardioSettings}
+                  onStatusChange={(status) =>
+                    changeBlockStatus("cardio", status)
+                  }
+                  onFocusChange={setActiveBlockKey}
+                />
+              </div>
+            </ActiveBlockStage>
+          )}
+
+        {!activeBlockKey && (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-slate-950 p-5 text-white">
+            <div>
+              <p className="font-bold">Finalizar entrenamiento del día</p>
+              <p className="mt-1 text-xs text-slate-300">
+                Los bloques pendientes se guardarán como cancelados; los
+                terminados conservarán su estado.
+              </p>
+            </div>
+            <button
+              type="button"
               disabled={
-                busy ||
-                (!onChangeCardio && !onChangeCardioSettings) ||
-                workout?.status === "completed"
+                !workout || finishing || workout.status === "completed"
               }
-              status={statusFor("warmup")}
-              onSelect={(machine) =>
-                onChangeCardioSettings
-                  ? onChangeCardioSettings({
-                      machine: machine as
-                        "treadmill" | "bike" | "elliptical" | "stairs",
-                    })
-                  : Promise.resolve(
-                      onChangeCardio?.(
-                        machine as TrainingPlan["cardioMachine"],
-                      ),
-                    )
-              }
-              onStatusChange={(status) => changeBlockStatus("warmup", status)}
-              onFocusChange={setActiveBlockKey}
-            />
+              onClick={() => void finishDay()}
+              className="rounded-xl bg-white px-5 py-3 text-sm font-black text-slate-950 disabled:opacity-50"
+            >
+              {workout?.status === "completed"
+                ? "Entrenamiento terminado"
+                : finishing
+                  ? "Guardando…"
+                  : "Terminar entrenamiento"}
+            </button>
           </div>
         )}
-
-        {blocks.map(({ block, exercises }) => (
-          <div
-            key={`${session.day}-${block.index}`}
-            data-workout-key={`strength:${block.index}`}
-            className={`scroll-mt-20 sm:scroll-mt-24 ${activeBlockKey && activeBlockKey !== `strength:${block.index}` ? "max-sm:hidden" : ""}`}
-          >
-            <TrainingBlock
-              block={block}
-              exercises={exercises}
-              presentation={plan.presentation}
-              busy={busy}
-              status={statusFor(`strength:${block.index}`)}
-              onSaveMax={onSaveMax}
-              onChangeLoadMode={onChangeLoadMode}
-              onRequestReplace={setReplacementTarget}
-              onStatusChange={(status) =>
-                changeBlockStatus(`strength:${block.index}`, status)
-              }
-              onFocusChange={setActiveBlockKey}
-            />
-          </div>
-        ))}
-
-        {session.cardio?.estimatedCalories && (
-          <div
-            data-workout-key="cardio"
-            className={`scroll-mt-20 sm:scroll-mt-24 ${activeBlockKey && activeBlockKey !== "cardio" ? "max-sm:hidden" : ""}`}
-          >
-            <WarmupCard
-              mode="cardio"
-              warmup={{
-                machine: session.cardio.machine,
-                minutes: session.cardio.minutes,
-                pace: session.cardio.pace,
-                estimatedCalories: session.cardio.estimatedCalories,
-                mode: session.cardio.mode,
-                intensity: session.cardio.intensity,
-                hitLevel: session.cardio.hitLevel,
-                hitDuration: session.cardio.hitDuration,
-                intervals: session.cardio.intervals,
-              }}
-              options={plan.cardioOptions ?? []}
-              cardioPresentation={plan.presentation.cardio}
-              disabled={
-                busy ||
-                (!onChangeCardio && !onChangeCardioSettings) ||
-                workout?.status === "completed"
-              }
-              status={statusFor("cardio")}
-              onSelect={(machine) =>
-                onChangeCardioSettings
-                  ? onChangeCardioSettings({
-                      machine: machine as
-                        "treadmill" | "bike" | "elliptical" | "stairs",
-                    })
-                  : Promise.resolve(
-                      onChangeCardio?.(
-                        machine as TrainingPlan["cardioMachine"],
-                      ),
-                    )
-              }
-              onCardioSettings={onChangeCardioSettings}
-              onStatusChange={(status) => changeBlockStatus("cardio", status)}
-              onFocusChange={setActiveBlockKey}
-            />
-          </div>
-        )}
-
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-slate-950 p-5 text-white">
-          <div>
-            <p className="font-bold">Finalizar entrenamiento del día</p>
-            <p className="mt-1 text-xs text-slate-300">
-              Los bloques pendientes se guardarán como cancelados; los
-              terminados conservarán su estado.
-            </p>
-          </div>
-          <button
-            type="button"
-            disabled={!workout || finishing || workout.status === "completed"}
-            onClick={() => void finishDay()}
-            className="rounded-xl bg-white px-5 py-3 text-sm font-black text-slate-950 disabled:opacity-50"
-          >
-            {workout?.status === "completed"
-              ? "Entrenamiento terminado"
-              : finishing
-                ? "Guardando…"
-                : "Terminar entrenamiento"}
-          </button>
-        </div>
 
         {(message || workoutError) && (
           <p

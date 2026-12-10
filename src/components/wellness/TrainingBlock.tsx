@@ -234,7 +234,7 @@ export default function TrainingBlock({
 
   return (
     <article
-      className={`rounded-2xl border shadow-sm transition-colors ${mobileFocusMode ? `max-sm:fixed max-sm:inset-0 max-sm:z-[80] max-sm:h-[100dvh] max-sm:overflow-y-auto max-sm:overscroll-contain max-sm:rounded-none max-sm:border-0 max-sm:ring-0 ${phase === "countdown" ? "max-sm:bg-amber-50" : "max-sm:bg-emerald-50"}` : ""} ${phase === "exercise" ? "pb-24 sm:pb-0" : ""} ${articleTone}`}
+      className={`rounded-2xl border shadow-sm transition-colors ${mobileFocusMode ? `max-sm:min-h-[100dvh] max-sm:rounded-none max-sm:border-0 max-sm:ring-0 ${phase === "countdown" ? "max-sm:bg-amber-50" : "max-sm:bg-emerald-50"}` : ""} ${phase === "exercise" ? "pb-24 sm:pb-0" : ""} ${articleTone}`}
     >
       <header
         className={`flex flex-wrap items-center justify-between gap-3 border-b px-4 py-4 sm:px-5 ${status === "done" ? "border-emerald-200 bg-emerald-100" : status === "canceled" ? "border-slate-300 bg-slate-200" : phase === "exercise" ? "border-emerald-200 bg-emerald-100" : "border-amber-200 bg-amber-100"}`}
@@ -419,16 +419,34 @@ export default function TrainingBlock({
                 }
                 eager
               >
-                {activeExercise.suggestedWeightsKg?.[round - 1] ? (
-                  <p className="rounded-xl bg-emerald-100 px-4 py-3 text-center text-sm font-black text-emerald-950 ring-1 ring-emerald-300">
-                    Carga sugerida:{" "}
-                    {activeExercise.suggestedWeightsKg[round - 1]} kg
-                  </p>
-                ) : activeExercise.loadInstruction ? (
-                  <p className="rounded-xl bg-blue-50 px-4 py-3 text-center text-sm font-bold text-blue-950 ring-1 ring-blue-200">
-                    {activeExercise.loadInstruction}
-                  </p>
-                ) : null}
+                <div className="space-y-3">
+                  {activeExercise.suggestedWeightsKg?.[round - 1] ? (
+                    <p className="rounded-xl bg-emerald-100 px-4 py-3 text-center text-sm font-black text-emerald-950 ring-1 ring-emerald-300">
+                      Carga sugerida:{" "}
+                      {activeExercise.suggestedWeightsKg[round - 1]} kg
+                    </p>
+                  ) : activeExercise.loadInstruction ? (
+                    <p className="rounded-xl bg-blue-50 px-4 py-3 text-center text-sm font-bold text-blue-950 ring-1 ring-blue-200">
+                      {activeExercise.loadInstruction}
+                    </p>
+                  ) : null}
+                  {(activeExercise.instructions?.length ?? 0) > 0 && (
+                    <div className="rounded-xl bg-white px-4 py-3 text-left ring-1 ring-slate-200">
+                      <p className="text-xs font-black uppercase tracking-wide text-blue-800">
+                        Cómo hacerlo
+                      </p>
+                      <ol className="mt-2 space-y-1.5 text-xs leading-relaxed text-slate-700">
+                        {activeExercise.instructions
+                          .slice(0, 3)
+                          .map((instruction, index) => (
+                            <li key={`${activeExercise.id}-${index}`}>
+                              {index + 1}. {instruction}
+                            </li>
+                          ))}
+                      </ol>
+                    </div>
+                  )}
+                </div>
               </ExerciseDemoCard>
             </div>
           ) : phase === "countdown" ? (
