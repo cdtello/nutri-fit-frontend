@@ -2,16 +2,22 @@
 
 import { FormEvent, useEffect, useMemo, useState } from 'react';
 import WellnessLayout from '../../components/wellness/WellnessLayout';
-import { addProgress, getProgress } from '../../modules/wellness/wellnessService';
-import type { ProgressEntry } from '../../modules/wellness/types';
+import { addProgress, getProgress, getStrengthProgress } from '../../modules/wellness/wellnessService';
+import type { ProgressEntry, StrengthProgressEntry } from '../../modules/wellness/types';
 
 export default function ProgressPage() {
   const [entries, setEntries] = useState<ProgressEntry[]>([]);
+  const [strengthEntries, setStrengthEntries] = useState<StrengthProgressEntry[]>([]);
   const [form, setForm] = useState({ weightKg: '', waistCm: '', note: '' });
   const [message, setMessage] = useState('');
   const [saving, setSaving] = useState(false);
-  useEffect(() => { getProgress().then(setEntries).catch((error) => setMessage(error instanceof Error ? error.message : 'No fue posible cargar el progreso')); }, []);
+  useEffect(() => { Promise.all([getProgress(), getStrengthProgress()]).then(([body, strength]) => { setEntries(body); setStrengthEntries(strength); }).catch((error) => setMessage(error instanceof Error ? error.message : 'No fue posible cargar el progreso')); }, []);
   const change = useMemo(() => entries.length > 1 ? Number((entries.at(-1)!.weightKg - entries[0].weightKg).toFixed(1)) : null, [entries]);
+  const strengthByExercise = useMemo(() => {
+    const groups = new Map<string, StrengthProgressEntry[]>();
+    strengthEntries.forEach((entry) => groups.set(entry.exerciseId, [...(groups.get(entry.exerciseId) ?? []), entry]));
+    return [...groups.values()].sort((a, b) => b.at(-1)!.recordedAt.localeCompare(a.at(-1)!.recordedAt));
+  }, [strengthEntries]);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -31,6 +37,21 @@ export default function ProgressPage() {
         <div className="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-200">{entries.length === 0 ? <div className="p-10 text-center text-slate-500">Aún no tienes registros. Agrega el primero para comenzar.</div> : <div className="divide-y divide-slate-100">{[...entries].reverse().map((entry) => <article key={entry.id} className="flex items-start justify-between gap-5 p-5"><div><p className="font-bold text-slate-900">{entry.weightKg} kg {entry.waistCm ? `· Cintura ${entry.waistCm} cm` : ''}</p><p className="mt-1 text-sm text-slate-500">{new Date(entry.recordedAt).toLocaleDateString('es-CO', { dateStyle: 'long' })}</p>{entry.note && <p className="mt-2 text-sm text-slate-600">{entry.note}</p>}</div><span className="text-xl">⚖️</span></article>)}</div>}</div>
       </section>
     </div>
+    <section className="mt-8 space-y-5">
+      <div><p className="text-sm font-semibold uppercase tracking-wide text-emerald-700">Fuerza y capacidad</p><h2 className="mt-1 text-2xl font-bold text-slate-950">Evolución de pesos máximos</h2><p className="mt-1 text-sm text-slate-600">Cada actualización hecha en Entrenamiento queda registrada para comparar tu avance semana a semana.</p></div>
+      {strengthByExercise.length === 0 ? (
+        <div className="rounded-2xl bg-white p-8 text-center text-slate-500 ring-1 ring-slate-200">Aún no hay datos de fuerza. Registra el peso máximo de un ejercicio en tu rutina.</div>
+      ) : (
+        <div className="grid gap-4 md:grid-cols-2">
+          {strengthByExercise.map((history) => {
+            const first = history[0];
+            const latest = history.at(-1)!;
+            const difference = Number((latest.maxWeightKg - first.maxWeightKg).toFixed(1));
+            return <article key={latest.exerciseId} className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200"><div className="flex items-start justify-between gap-4"><div><h3 className="font-bold text-slate-950">{latest.exerciseName}</h3><p className="mt-1 text-sm text-slate-500">Último registro · {new Date(latest.recordedAt).toLocaleDateString('es-CO')}</p></div><span className="rounded-xl bg-emerald-100 px-3 py-2 text-lg font-black text-emerald-900">{latest.maxWeightKg} kg</span></div><div className="mt-4 flex flex-wrap gap-2 text-xs"><span className={`rounded-full px-3 py-1.5 font-semibold ${difference > 0 ? 'bg-emerald-100 text-emerald-900' : difference < 0 ? 'bg-amber-100 text-amber-900' : 'bg-slate-100 text-slate-700'}`}>{difference > 0 ? '+' : ''}{difference} kg desde el primer registro</span><span className="rounded-full bg-slate-100 px-3 py-1.5 text-slate-700">{history.length} {history.length === 1 ? 'registro' : 'registros'}</span></div><div className="mt-4 flex items-end gap-1" aria-label={`Historial de ${latest.exerciseName}`}>{history.slice(-8).map((entry, index, visible) => { const max = Math.max(...visible.map((item) => item.maxWeightKg)); const height = Math.max(16, (entry.maxWeightKg / max) * 64); return <div key={entry.id} className="flex flex-1 flex-col items-center gap-1"><span className="text-[10px] font-semibold text-slate-600">{entry.maxWeightKg}</span><span className="w-full rounded-t bg-emerald-500" style={{ height }} /></div>; })}</div></article>;
+          })}
+        </div>
+      )}
+    </section>
   </WellnessLayout>;
 }
 

@@ -24,6 +24,10 @@ export interface TrainingPlan {
   sessionMinutes: number;
   intensity: string;
   cardioMachine: 'none' | 'treadmill' | 'bike' | 'elliptical' | 'stairs';
+  cardioMode: 'standard' | 'hiit';
+  cardioIntensity: 'low' | 'moderate' | 'high';
+  cardioHitLevel: 0 | 1 | 2 | 3 | 4 | 5;
+  cardioHitDuration: 10 | 15 | 25;
   cardioOptions?: Array<{ id: string; name: string; gifUrl: string }>;
   sessions: Array<{
     day: number;
@@ -31,7 +35,8 @@ export interface TrainingPlan {
     durationMinutes: number;
     cardioMinutes?: number;
     recovery?: boolean;
-    cardio?: { machine: string; minutes: number; pace: 'suave' | 'moderado' };
+    cardio?: { machine: string; minutes: number; pace: 'suave' | 'moderado'; mode?: 'standard' | 'hiit'; intensity?: 'low' | 'moderate' | 'high'; hitLevel?: 0 | 1 | 2 | 3 | 4 | 5; hitDuration?: 10 | 15 | 25; intervals?: CardioInterval[]; estimatedCalories?: { min: number; max: number } };
+    warmup?: { machine: string; minutes: number; pace: 'suave'; estimatedCalories: { min: number; max: number } };
     block?: { exerciseIds: string[]; rounds: number; restSeconds: number };
     blocks?: Array<{
       index: number;
@@ -40,15 +45,29 @@ export interface TrainingPlan {
       restSeconds?: number;
       restLabel?: string;
       note?: string;
+      loadMode?: 'progressive' | 'constant' | 'bodyweight' | 'fixed';
+      loadLabel?: string;
       exerciseIds?: string[];
       exerciseKeys?: string[];
+      estimatedCalories?: { min: number; max: number };
     }>;
     strengthMinutes?: number;
     intensity: string;
     estimatedCalories: { min: number; max: number };
-    exercises: Array<{ key?: string; id: string; name: string; bodyPart: string; target: string; equipment: string; prescription: string; sets?: number; repetitions?: string; restSeconds?: number; technique?: string; instructions: string[]; imageUrl: string; gifUrl: string }>;
+    strengthEstimatedCalories?: { min: number; max: number };
+    exercises: Array<{ key?: string; id: string; name: string; bodyPart: string; target: string; equipment: string; prescription: string; sets?: number; repetitions?: string; restSeconds?: number; technique?: string; instructions: string[]; imageUrl: string; gifUrl: string; loadMode?: 'progressive' | 'constant' | 'bodyweight' | 'fixed'; loadInstruction?: string; supportsWeight?: boolean; maxWeightKg?: number; suggestedWeightsKg?: number[] }>;
   }>;
   notes: string[];
+}
+
+export interface CardioInterval {
+  minute: number;
+  phase: 'warmup' | 'steady' | 'work' | 'recovery' | 'cooldown';
+  label: string;
+  target: string;
+  effort?: 'facil' | 'moderado' | 'moderado-alto' | 'intenso' | 'maximo';
+  face?: string;
+  color?: 'green' | 'blue' | 'yellow' | 'orange' | 'red';
 }
 
 export type ExerciseItem = TrainingPlan['sessions'][number]['exercises'][number];
@@ -65,6 +84,30 @@ export interface ProgressRequest {
   weightKg: number;
   waistCm?: number;
   note?: string;
+}
+
+export interface StrengthProgressEntry {
+  id: number;
+  exerciseId: string;
+  exerciseName: string;
+  maxWeightKg: number;
+  recordedAt: string;
+}
+
+export type WorkoutBlockStatus = 'pending' | 'done' | 'canceled';
+
+export interface WorkoutSession {
+  id: number;
+  workoutDate: string;
+  planDay: number;
+  status: 'in_progress' | 'completed';
+  blocks: Array<{ key: string; status: WorkoutBlockStatus; updatedAt?: string }>;
+  totalBlocks: number;
+  doneBlocks: number;
+  canceledBlocks: number;
+  progressPercentage: number;
+  startedAt: string;
+  completedAt?: string;
 }
 
 export interface FoodCatalogItem {

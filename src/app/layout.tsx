@@ -15,7 +15,8 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "NutriFit - Tu plataforma de bienestar integral",
-  description: "Plataforma integral para un estilo de vida saludable con nutrición personalizada, entrenamientos efectivos y seguimiento completo.",
+  description:
+    "Plataforma integral para un estilo de vida saludable con nutrición personalizada, entrenamientos efectivos y seguimiento completo.",
   keywords: "nutrición, fitness, salud, bienestar, entrenamiento, dieta",
   manifest: "/manifest.webmanifest",
   icons: {
@@ -31,6 +32,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: "#2563eb",
+  viewportFit: "cover",
 };
 
 export default function RootLayout({
@@ -43,14 +45,12 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        <PwaProvider />
         {/* Navigation Header */}
         <Header />
+        <PwaProvider />
 
         {/* Main Content */}
-        <main className="min-h-screen">
-          {children}
-        </main>
+        <main className="min-h-screen">{children}</main>
 
         {/* Footer */}
         <Footer />

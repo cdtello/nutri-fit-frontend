@@ -8,7 +8,7 @@ import Metric from '../../components/wellness/Metric';
 import WeeklyTrainingCards from '../../components/wellness/WeeklyTrainingCards';
 import WellnessLayout, { ErrorPanel, LoadingPanel } from '../../components/wellness/WellnessLayout';
 import { bodyPartLabel, equipmentLabel } from '../../modules/wellness/labels';
-import { getExerciseCatalog, getTrainingPlan, saveTrainingPlan } from '../../modules/wellness/wellnessService';
+import { getExerciseCatalog, getTrainingPlan, saveExerciseMax, saveTrainingPlan, updateCardioPreferences, updateTrainingExercise } from '../../modules/wellness/wellnessService';
 import type { ExerciseItem, TrainingPlan } from '../../modules/wellness/types';
 
 export default function TrainingPage() {
@@ -23,11 +23,24 @@ export default function TrainingPage() {
   const persist = async () => { if (!plan) return; setSaving(true); setMessage(''); try { setPlan(await saveTrainingPlan(plan.sessions.map((session) => session.exercises.map((exercise) => exercise.id)), plan.cardioMachine)); setMessage('Rutina guardada correctamente.'); } catch (reason) { setMessage(reason instanceof Error ? reason.message : 'No fue posible guardar.'); } finally { setSaving(false); } };
   const regenerate = async () => { if (!plan) return; setSaving(true); setMessage(''); try { setPlan(await saveTrainingPlan([], plan.cardioMachine === 'none' ? 'treadmill' : plan.cardioMachine)); setMessage('Rutina regenerada con máquinas de gimnasio.'); } catch (reason) { setMessage(reason instanceof Error ? reason.message : 'No fue posible regenerar.'); } finally { setSaving(false); } };
   const changeCardio = (cardioMachine: TrainingPlan['cardioMachine']) => { if (plan) { setPlan({ ...plan, cardioMachine }); setMessage('Guarda para aplicar el cardio a la rutina.'); } };
-  const applyCardio = async (cardioMachine: TrainingPlan['cardioMachine']) => { if (!plan) return; setSaving(true); setMessage(''); try { setPlan(await saveTrainingPlan(plan.sessions.map((session) => session.exercises.map((exercise) => exercise.id)), cardioMachine)); setMessage('Máquina de cardio actualizada.'); } catch (reason) { setMessage(reason instanceof Error ? reason.message : 'No fue posible actualizar el cardio.'); } finally { setSaving(false); } };
+  const changeInteractiveCardio = async (settings: { machine?: 'treadmill' | 'bike' | 'elliptical' | 'stairs'; mode?: 'standard' | 'hiit'; intensity?: 'low' | 'moderate' | 'high'; hitLevel?: 0 | 1 | 2 | 3 | 4 | 5; hitDuration?: 10 | 15 | 25 }) => { setSaving(true); setMessage(''); try { setPlan(await updateCardioPreferences(settings)); setMessage('Cardio actualizado y guía recalculada.'); } catch (reason) { setMessage(reason instanceof Error ? reason.message : 'No fue posible actualizar el cardio.'); throw reason; } finally { setSaving(false); } };
+  const replaceInteractiveExercise = async (exerciseKey: string, replacementExerciseId: string) => { setSaving(true); setMessage(''); try { setPlan(await updateTrainingExercise(exerciseKey, { replacementExerciseId })); setMessage('Ejercicio reemplazado dentro de la misma categoría.'); } catch (reason) { setMessage(reason instanceof Error ? reason.message : 'No fue posible reemplazar el ejercicio.'); throw reason; } finally { setSaving(false); } };
+  const changeInteractiveLoad = async (exerciseKey: string, loadMode: NonNullable<ExerciseItem['loadMode']>) => { setSaving(true); setMessage(''); try { setPlan(await updateTrainingExercise(exerciseKey, { loadMode })); setMessage('Tipo de carga actualizado y pesos recalculados.'); } catch (reason) { setMessage(reason instanceof Error ? reason.message : 'No fue posible actualizar la carga.'); throw reason; } finally { setSaving(false); } };
+  const updateMax = async (exerciseId: string, maxWeightKg: number) => {
+    setSaving(true);
+    setMessage('');
+    try {
+      await saveExerciseMax(exerciseId, maxWeightKg);
+      setPlan(await getTrainingPlan());
+      setMessage('Peso máximo guardado y cargas recalculadas.');
+    } finally {
+      setSaving(false);
+    }
+  };
 
   if (plan?.type === 'mixed' && plan.sessions.length >= 6) {
     return <WellnessLayout icon="💪" title="Mi entrenamiento" subtitle="Tu rutina semanal por bloques.">
-      <WeeklyTrainingCards plan={plan} busy={saving} message={message} onChangeCardio={applyCardio} />
+      <WeeklyTrainingCards plan={plan} catalog={catalog} busy={saving} message={message} onSaveMax={updateMax} onReplaceExercise={replaceInteractiveExercise} onChangeLoadMode={changeInteractiveLoad} onChangeCardioSettings={changeInteractiveCardio} />
     </WellnessLayout>;
   }
 
@@ -74,6 +87,7 @@ export default function TrainingPage() {
                           </tr>
                         )}
                         <ExerciseRow exercise={exercise} blockPosition={position}
+                          onSaveMax={updateMax}
                           onRemove={() => {
                             updateExercises(session.day, (items) => items.filter((_, itemIndex) => itemIndex !== index));
                             setMessage('Tienes cambios sin guardar.');

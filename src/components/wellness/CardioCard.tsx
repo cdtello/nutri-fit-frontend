@@ -9,6 +9,7 @@ export default function CardioCard({
   machine,
   options,
   fallbackGifUrl,
+  estimatedCalories,
   disabled = false,
   onSelect,
 }: {
@@ -17,6 +18,7 @@ export default function CardioCard({
   machine: string;
   options: CardioOption[];
   fallbackGifUrl?: string;
+  estimatedCalories?: { min: number; max: number };
   disabled?: boolean;
   onSelect: (machine: string) => void;
 }) {
@@ -29,7 +31,10 @@ export default function CardioCard({
     <article className="overflow-hidden rounded-2xl border border-emerald-200 bg-white shadow-sm">
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-emerald-100 bg-emerald-50 px-5 py-4">
         <div>
-          <h3 className="font-semibold text-emerald-950">Cardio del día</h3>
+          <div className="flex flex-wrap items-center gap-2">
+            <h3 className="font-semibold text-emerald-950">Cardio del día</h3>
+            {estimatedCalories ? <span className="rounded-full bg-white px-3 py-1 text-xs font-bold text-emerald-900 ring-1 ring-emerald-200">≈ {estimatedCalories.min}–{estimatedCalories.max} kcal</span> : null}
+          </div>
           <p className="mt-0.5 text-sm text-emerald-900">{minutes} min recomendados · ritmo {pace}</p>
         </div>
         {options.length > 0 && (
