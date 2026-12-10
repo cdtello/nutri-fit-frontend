@@ -54,6 +54,7 @@ export default function WeeklyTrainingCards({
   const [workoutError, setWorkoutError] = useState("");
   const [finishing, setFinishing] = useState(false);
   const [resetting, setResetting] = useState(false);
+  const [activeBlockKey, setActiveBlockKey] = useState<string | null>(null);
   const [replacementTarget, setReplacementTarget] =
     useState<ExerciseItem | null>(null);
   const [replacementQuery, setReplacementQuery] = useState("");
@@ -96,6 +97,10 @@ export default function WeeklyTrainingCards({
       active = false;
     };
   }, [session, workoutBlockSignature]);
+
+  useEffect(() => {
+    setActiveBlockKey(null);
+  }, [dayIndex]);
 
   if (!session) return null;
 
@@ -302,7 +307,7 @@ export default function WeeklyTrainingCards({
         {session.warmup && (
           <div
             data-workout-key="warmup"
-            className="scroll-mt-20 sm:scroll-mt-24"
+            className={`scroll-mt-20 sm:scroll-mt-24 ${activeBlockKey && activeBlockKey !== "warmup" ? "max-sm:hidden" : ""}`}
           >
             <WarmupCard
               warmup={session.warmup}
@@ -327,6 +332,7 @@ export default function WeeklyTrainingCards({
                     )
               }
               onStatusChange={(status) => changeBlockStatus("warmup", status)}
+              onFocusChange={setActiveBlockKey}
             />
           </div>
         )}
@@ -335,7 +341,7 @@ export default function WeeklyTrainingCards({
           <div
             key={`${session.day}-${block.index}`}
             data-workout-key={`strength:${block.index}`}
-            className="scroll-mt-20 sm:scroll-mt-24"
+            className={`scroll-mt-20 sm:scroll-mt-24 ${activeBlockKey && activeBlockKey !== `strength:${block.index}` ? "max-sm:hidden" : ""}`}
           >
             <TrainingBlock
               block={block}
@@ -349,6 +355,7 @@ export default function WeeklyTrainingCards({
               onStatusChange={(status) =>
                 changeBlockStatus(`strength:${block.index}`, status)
               }
+              onFocusChange={setActiveBlockKey}
             />
           </div>
         ))}
@@ -356,7 +363,7 @@ export default function WeeklyTrainingCards({
         {session.cardio?.estimatedCalories && (
           <div
             data-workout-key="cardio"
-            className="scroll-mt-20 sm:scroll-mt-24"
+            className={`scroll-mt-20 sm:scroll-mt-24 ${activeBlockKey && activeBlockKey !== "cardio" ? "max-sm:hidden" : ""}`}
           >
             <WarmupCard
               mode="cardio"
@@ -393,6 +400,7 @@ export default function WeeklyTrainingCards({
               }
               onCardioSettings={onChangeCardioSettings}
               onStatusChange={(status) => changeBlockStatus("cardio", status)}
+              onFocusChange={setActiveBlockKey}
             />
           </div>
         )}

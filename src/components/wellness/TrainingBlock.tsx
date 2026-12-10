@@ -27,6 +27,7 @@ export default function TrainingBlock({
   onChangeLoadMode,
   onRequestReplace,
   onStatusChange,
+  onFocusChange,
 }: {
   block: PlanBlock;
   exercises: ExerciseItem[];
@@ -40,6 +41,7 @@ export default function TrainingBlock({
   ) => Promise<void>;
   onRequestReplace?: (exercise: ExerciseItem) => void;
   onStatusChange?: (status: WorkoutBlockStatus) => Promise<void>;
+  onFocusChange?: (blockKey: string | null) => void;
 }) {
   const [phase, setPhase] = useState<Phase>("idle");
   const [round, setRound] = useState(1);
@@ -172,6 +174,7 @@ export default function TrainingBlock({
     setRemainingSeconds(0);
     setNextTarget(null);
     setPhase("exercise");
+    onFocusChange?.(focusKey);
   }
 
   function beginCountdown(target: Target) {
@@ -199,6 +202,7 @@ export default function TrainingBlock({
     setPhase("complete");
     try {
       await onStatusChange?.("done");
+      onFocusChange?.(null);
     } catch (error) {
       setPhase("exercise");
       console.error(error);
@@ -209,6 +213,7 @@ export default function TrainingBlock({
     try {
       await onStatusChange?.("canceled");
       setPhase("idle");
+      onFocusChange?.(null);
     } catch (error) {
       console.error(error);
     }
@@ -229,7 +234,7 @@ export default function TrainingBlock({
 
   return (
     <article
-      className={`rounded-2xl border shadow-sm transition-colors ${mobileFocusMode ? "max-sm:fixed max-sm:inset-0 max-sm:z-[80] max-sm:h-[100dvh] max-sm:overflow-y-auto max-sm:overscroll-contain max-sm:rounded-none max-sm:border-0 max-sm:ring-0" : ""} ${phase === "exercise" ? "pb-24 sm:pb-0" : ""} ${articleTone}`}
+      className={`rounded-2xl border shadow-sm transition-colors ${mobileFocusMode ? `max-sm:fixed max-sm:inset-0 max-sm:z-[80] max-sm:h-[100dvh] max-sm:overflow-y-auto max-sm:overscroll-contain max-sm:rounded-none max-sm:border-0 max-sm:ring-0 ${phase === "countdown" ? "max-sm:bg-amber-50" : "max-sm:bg-emerald-50"}` : ""} ${phase === "exercise" ? "pb-24 sm:pb-0" : ""} ${articleTone}`}
     >
       <header
         className={`flex flex-wrap items-center justify-between gap-3 border-b px-4 py-4 sm:px-5 ${status === "done" ? "border-emerald-200 bg-emerald-100" : status === "canceled" ? "border-slate-300 bg-slate-200" : phase === "exercise" ? "border-emerald-200 bg-emerald-100" : "border-amber-200 bg-amber-100"}`}

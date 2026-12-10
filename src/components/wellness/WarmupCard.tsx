@@ -32,6 +32,7 @@ export default function WarmupCard({
   onSelect,
   onCardioSettings,
   onStatusChange,
+  onFocusChange,
 }: {
   warmup: TimedMachineBlock;
   options: CardioOption[];
@@ -47,6 +48,7 @@ export default function WarmupCard({
     hitDuration?: 10 | 15 | 25;
   }) => Promise<void>;
   onStatusChange?: (status: WorkoutBlockStatus) => Promise<void>;
+  onFocusChange?: (blockKey: string | null) => void;
 }) {
   const totalSeconds = warmup.minutes * 60;
   const [remainingSeconds, setRemainingSeconds] = useState(totalSeconds);
@@ -66,7 +68,9 @@ export default function WarmupCard({
     if (timerState !== "running") return;
     if (remainingSeconds <= 0) {
       setTimerState("complete");
-      void onStatusChange?.("done").catch(() => setTimerState("paused"));
+      void onStatusChange?.("done")
+        .then(() => onFocusChange?.(null))
+        .catch(() => setTimerState("paused"));
       return;
     }
     const timer = window.setTimeout(
@@ -74,7 +78,7 @@ export default function WarmupCard({
       1000,
     );
     return () => window.clearTimeout(timer);
-  }, [remainingSeconds, timerState, onStatusChange]);
+  }, [remainingSeconds, timerState, onStatusChange, onFocusChange]);
 
   useEffect(() => {
     if (status === "done") setTimerState("complete");
@@ -129,6 +133,7 @@ export default function WarmupCard({
       new CustomEvent("nutrifit:block-focus", { detail: focusKey }),
     );
     setTimerState("running");
+    onFocusChange?.(focusKey);
   }
 
   const title = mode === "warmup" ? "Calentamiento del día" : "Cardio del día";
@@ -251,7 +256,9 @@ export default function WarmupCard({
               <button
                 type="button"
                 onClick={() =>
-                  void onStatusChange?.("done").catch(() => undefined)
+                  void onStatusChange?.("done")
+                    .then(() => onFocusChange?.(null))
+                    .catch(() => undefined)
                 }
                 className="flex-1 rounded-xl bg-emerald-600 px-5 py-3 text-sm font-black text-white"
               >
@@ -262,7 +269,10 @@ export default function WarmupCard({
               type="button"
               onClick={() =>
                 void onStatusChange?.("canceled")
-                  .then(reset)
+                  .then(() => {
+                    reset();
+                    onFocusChange?.(null);
+                  })
                   .catch(() => undefined)
               }
               className="w-full rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-bold text-slate-700"
