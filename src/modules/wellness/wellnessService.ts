@@ -1,7 +1,14 @@
 import { request } from '../../lib/api-client';
-import type { BasalSex, ExerciseItem, FoodCatalogItem, MealPayload, NutritionMeal, NutritionPlan, ProgressEntry, ProgressRequest, StrengthProgressEntry, TrainingPlan, WorkoutBlockStatus, WorkoutSession } from './types';
+import type { ExerciseItem, FoodCatalogItem, MealPayload, MealPlanRequest, NutritionMeal, NutritionMealPlan, NutritionPlan, NutritionPlanRequest, ProgressEntry, ProgressRequest, StrengthProgressEntry, TrainingPlan, WorkoutBlockStatus, WorkoutSession } from './types';
 
-export const getNutritionPlan = (sex: BasalSex = 'male') => request<NutritionPlan>(`/api/wellness/nutrition?sex=${sex}`);
+export const getNutritionPlan = (params: NutritionPlanRequest = {}) => {
+  const query = new URLSearchParams();
+  Object.entries(params).forEach(([key, value]) => {
+    if (value !== undefined) query.set(key, String(value));
+  });
+  const suffix = query.size ? `?${query.toString()}` : '';
+  return request<NutritionPlan>(`/api/wellness/nutrition${suffix}`);
+};
 export const getTrainingPlan = () => request<TrainingPlan>('/api/wellness/training');
 export const getExerciseCatalog = () => request<ExerciseItem[]>('/api/wellness/exercises');
 export const saveTrainingPlan = (exerciseIds: string[][], cardioMachine: string) => request<TrainingPlan>('/api/wellness/training', { method: 'PUT', body: JSON.stringify({ exerciseIds, cardioMachine }) });
@@ -24,7 +31,9 @@ export const updateWorkoutBlock = (sessionId: number, blockKey: string, status: 
 export const finishWorkoutSession = (sessionId: number) => request<WorkoutSession>(`/api/wellness/workout-sessions/${sessionId}/finish`, { method: 'POST' });
 export const resetWorkoutSession = (sessionId: number) => request<WorkoutSession>(`/api/wellness/workout-sessions/${sessionId}/reset`, { method: 'POST' });
 export const getFoodCatalog = () => request<FoodCatalogItem[]>('/api/wellness/foods');
-export const getMeals = () => request<NutritionMeal[]>('/api/wellness/meals');
+export const getMeals = () => request<NutritionMealPlan>('/api/wellness/meals');
 export const addMeal = (payload: MealPayload) => request<NutritionMeal>('/api/wellness/meals', { method: 'POST', body: JSON.stringify(payload) });
 export const updateMeal = (id: number, payload: MealPayload) => request<NutritionMeal>(`/api/wellness/meals/${id}`, { method: 'PUT', body: JSON.stringify(payload) });
 export const deleteMeal = (id: number) => request<{ success: boolean }>(`/api/wellness/meals/${id}`, { method: 'DELETE' });
+export const generateMealPlan = (payload: MealPlanRequest) => request<NutritionMealPlan>('/api/wellness/meals/generate', { method: 'POST', body: JSON.stringify(payload) });
+export const rebalanceMealPlan = (payload: MealPlanRequest) => request<NutritionMealPlan>('/api/wellness/meals/rebalance', { method: 'POST', body: JSON.stringify(payload) });

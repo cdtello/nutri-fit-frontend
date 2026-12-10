@@ -16,17 +16,11 @@ type PlanBlock = NonNullable<
 >[number];
 type Phase = "idle" | "exercise" | "countdown" | "complete";
 type Target = { round: number; exerciseIndex: number };
-const DEFAULT_REST_SECONDS = 60;
-
-const blockLabel: Record<PlanBlock["type"], string> = {
-  single: "",
-  superset: "Biserie",
-  triset: "Triserie",
-};
 
 export default function TrainingBlock({
   block,
   exercises,
+  presentation,
   busy = false,
   status = "pending",
   onSaveMax,
@@ -36,6 +30,7 @@ export default function TrainingBlock({
 }: {
   block: PlanBlock;
   exercises: ExerciseItem[];
+  presentation: TrainingPlan["presentation"];
   busy?: boolean;
   status?: WorkoutBlockStatus;
   onSaveMax?: (exerciseId: string, maxWeightKg: number) => Promise<void>;
@@ -66,7 +61,7 @@ export default function TrainingBlock({
     .map((_, index) => String.fromCharCode(65 + index))
     .join(" → ");
   const title = combined
-    ? `${blockLabel[block.type] || "Serie"} ${order}`
+    ? `${presentation.blockLabels[block.type] || "Serie"} ${order}`
     : exercises[0]?.name;
   const note =
     (!block.loadLabel && block.note) ||
@@ -75,14 +70,9 @@ export default function TrainingBlock({
           .map((exercise) => equipmentLabel(exercise.equipment))
           .join(" + ")
       : equipmentLabel(exercises[0]?.equipment ?? ""));
-  const restSeconds = block.restSeconds ?? DEFAULT_REST_SECONDS;
+  const restSeconds = block.restSeconds ?? presentation.defaults.restSeconds;
   const rest = block.restLabel ?? `${restSeconds} s`;
-  const caloriesPerRound = block.estimatedCalories
-    ? {
-        min: Math.max(1, Math.round(block.estimatedCalories.min / rounds)),
-        max: Math.max(1, Math.round(block.estimatedCalories.max / rounds)),
-      }
-    : undefined;
+  const caloriesPerRound = block.estimatedCaloriesPerRound;
   const totalSteps = rounds * exercises.length;
   const completedSteps =
     phase === "complete"
@@ -505,6 +495,7 @@ export default function TrainingBlock({
                 {exercise.key && exercise.loadMode && onChangeLoadMode ? (
                   <LoadModeControl
                     mode={exercise.loadMode}
+                    options={presentation.loadModes}
                     disabled={busy || phase !== "idle" || status !== "pending"}
                     onChange={(mode) => onChangeLoadMode(exercise.key!, mode)}
                   />

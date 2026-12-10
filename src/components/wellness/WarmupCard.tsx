@@ -25,6 +25,7 @@ type TimerState = "idle" | "running" | "paused" | "complete";
 export default function WarmupCard({
   warmup,
   options,
+  cardioPresentation,
   disabled = false,
   mode = "warmup",
   status = "pending",
@@ -34,6 +35,7 @@ export default function WarmupCard({
 }: {
   warmup: TimedMachineBlock;
   options: CardioOption[];
+  cardioPresentation: TrainingPlan["presentation"]["cardio"];
   disabled?: boolean;
   mode?: "warmup" | "cardio";
   status?: WorkoutBlockStatus;
@@ -292,13 +294,9 @@ export default function WarmupCard({
                   }
                   className="mt-1 w-full rounded-lg border border-blue-300 bg-white px-3 py-2 text-sm font-bold text-slate-900 disabled:opacity-60"
                 >
-                  <option value="standard">Cardio estándar</option>
-                  <option
-                    value="hiit"
-                    disabled={warmup.machine !== "treadmill"}
-                  >
-                    Smart HIT · caminadora
-                  </option>
+                  {cardioPresentation.modes.map((option) => (
+                    <option key={option.value} value={option.value} disabled={Boolean(option.machine && option.machine !== warmup.machine)}>{option.label}</option>
+                  ))}
                 </select>
               </label>
               {warmup.mode !== "hiit" && (
@@ -315,9 +313,7 @@ export default function WarmupCard({
                     }
                     className="mt-1 w-full rounded-lg border border-blue-300 bg-white px-3 py-2 text-sm font-bold text-slate-900 disabled:opacity-60"
                   >
-                    <option value="low">Baja</option>
-                    <option value="moderate">Moderada</option>
-                    <option value="high">Alta</option>
+                    {cardioPresentation.intensities.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
                   </select>
                 </label>
               )}
@@ -328,7 +324,7 @@ export default function WarmupCard({
                       Nivel Smart HIT
                     </p>
                     <div className="mt-2 grid grid-cols-6 gap-1">
-                      {([0, 1, 2, 3, 4, 5] as const).map((level) => (
+                      {cardioPresentation.hitLevels.map((level) => (
                         <button
                           type="button"
                           key={level}
@@ -358,42 +354,14 @@ export default function WarmupCard({
                       }
                       className="mt-1 w-full rounded-lg border border-blue-300 bg-white px-3 py-2 text-sm font-bold text-slate-900"
                     >
-                      <option value={10}>10 minutos</option>
-                      <option value={15}>15 minutos</option>
-                      <option value={25}>25 minutos</option>
+                      {cardioPresentation.hitDurations.map((duration) => <option key={duration} value={duration}>{duration} minutos</option>)}
                     </select>
                   </label>
                   <div className="grid grid-cols-5 gap-1">
-                    {[
-                      {
-                        face: "🙂",
-                        label: "Fácil",
-                        tone: "bg-emerald-100 text-emerald-900",
-                      },
-                      {
-                        face: "😊",
-                        label: "Moderado",
-                        tone: "bg-blue-100 text-blue-900",
-                      },
-                      {
-                        face: "😐",
-                        label: "Medio alto",
-                        tone: "bg-yellow-100 text-yellow-900",
-                      },
-                      {
-                        face: "😣",
-                        label: "Intenso",
-                        tone: "bg-orange-100 text-orange-900",
-                      },
-                      {
-                        face: "🥵",
-                        label: "Máximo",
-                        tone: "bg-rose-100 text-rose-900",
-                      },
-                    ].map((item) => (
+                    {cardioPresentation.efforts.map((item) => (
                       <div
                         key={item.label}
-                        className={`rounded-lg p-2 text-center ${item.tone}`}
+                        className={`rounded-lg p-2 text-center ${effortTone(item.color)}`}
                       >
                         <span className="block text-xl">{item.face}</span>
                         <span className="text-[10px] font-black">
@@ -405,9 +373,7 @@ export default function WarmupCard({
                 </div>
               )}
               <p className="sm:col-span-2 text-xs leading-relaxed text-blue-900">
-                {warmup.mode === "hiit"
-                  ? "Programa Smart HIT oficial de Smart Fit Colombia para caminadora, con niveles 0 a 5 y velocidades por minuto."
-                  : "Mantiene un esfuerzo uniforme. Es más fácil de sostener y controlar durante sesiones largas."}
+                {cardioPresentation.descriptions[warmup.mode === "hiit" ? "hiit" : "standard"]}
               </p>
             </div>
           )}

@@ -307,6 +307,7 @@ export default function WeeklyTrainingCards({
             <WarmupCard
               warmup={session.warmup}
               options={plan.cardioOptions ?? []}
+              cardioPresentation={plan.presentation.cardio}
               disabled={
                 busy ||
                 (!onChangeCardio && !onChangeCardioSettings) ||
@@ -339,6 +340,7 @@ export default function WeeklyTrainingCards({
             <TrainingBlock
               block={block}
               exercises={exercises}
+              presentation={plan.presentation}
               busy={busy}
               status={statusFor(`strength:${block.index}`)}
               onSaveMax={onSaveMax}
@@ -370,6 +372,7 @@ export default function WeeklyTrainingCards({
                 intervals: session.cardio.intervals,
               }}
               options={plan.cardioOptions ?? []}
+              cardioPresentation={plan.presentation.cardio}
               disabled={
                 busy ||
                 (!onChangeCardio && !onChangeCardioSettings) ||
