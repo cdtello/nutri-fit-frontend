@@ -1,5 +1,5 @@
 import { request } from '../../lib/api-client';
-import type { ExerciseItem, FoodCatalogItem, MealPayload, MealPlanRequest, NutritionMeal, NutritionMealPlan, NutritionPlan, NutritionPlanRequest, ProgressEntry, ProgressRequest, StrengthProgressEntry, TrainingPlan, WorkoutBlockStatus, WorkoutSession } from './types';
+import type { CardioHitLevel, ExerciseItem, FoodCatalogItem, MealPayload, MealPlanRequest, NutritionMeal, NutritionMealPlan, NutritionPlan, NutritionPlanRequest, ProgressEntry, ProgressRequest, StrengthProgressEntry, TrainingPlan, WorkoutBlockStatus, WorkoutSession } from './types';
 
 export const getNutritionPlan = (params: NutritionPlanRequest = {}) => {
   const query = new URLSearchParams();
@@ -13,7 +13,7 @@ export const getTrainingPlan = () => request<TrainingPlan>('/api/wellness/traini
 export const getExerciseCatalog = () => request<ExerciseItem[]>('/api/wellness/exercises');
 export const saveTrainingPlan = (exerciseIds: string[][], cardioMachine: string) => request<TrainingPlan>('/api/wellness/training', { method: 'PUT', body: JSON.stringify({ exerciseIds, cardioMachine }) });
 export const updateTrainingExercise = (exerciseKey: string, payload: { replacementExerciseId?: string; loadMode?: 'progressive' | 'constant' | 'bodyweight' | 'fixed' }) => request<TrainingPlan>(`/api/wellness/training/exercises/${encodeURIComponent(exerciseKey)}`, { method: 'PUT', body: JSON.stringify(payload) });
-export const updateCardioPreferences = (payload: { machine?: 'treadmill' | 'bike' | 'elliptical' | 'stairs'; mode?: 'standard' | 'hiit'; intensity?: 'low' | 'moderate' | 'high'; hitLevel?: 0 | 1 | 2 | 3 | 4 | 5; hitDuration?: 10 | 15 | 25 }) => request<TrainingPlan>('/api/wellness/training/cardio', { method: 'PUT', body: JSON.stringify(payload) });
+export const updateCardioPreferences = (payload: { machine?: 'treadmill' | 'bike' | 'elliptical' | 'stairs'; mode?: 'standard' | 'hiit'; intensity?: 'low' | 'moderate' | 'high'; hitLevel?: CardioHitLevel; hitDuration?: 10 | 15 | 25 }) => request<TrainingPlan>('/api/wellness/training/cardio', { method: 'PUT', body: JSON.stringify(payload) });
 export const getProgress = () => request<ProgressEntry[]>('/api/wellness/progress');
 export const addProgress = (payload: ProgressRequest) =>
   request<ProgressEntry>('/api/wellness/progress', {

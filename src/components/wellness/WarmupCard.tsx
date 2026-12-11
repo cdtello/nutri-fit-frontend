@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type {
+  CardioHitLevel,
   CardioInterval,
   TrainingPlan,
   WorkoutBlockStatus,
@@ -16,7 +17,7 @@ type TimedMachineBlock = {
   estimatedCalories: { min: number; max: number };
   mode?: "standard" | "hiit";
   intensity?: "low" | "moderate" | "high";
-  hitLevel?: 0 | 1 | 2 | 3 | 4 | 5;
+  hitLevel?: CardioHitLevel;
   hitDuration?: 10 | 15 | 25;
   intervals?: CardioInterval[];
 };
@@ -45,7 +46,7 @@ export default function WarmupCard({
   onCardioSettings?: (settings: {
     mode?: "standard" | "hiit";
     intensity?: "low" | "moderate" | "high";
-    hitLevel?: 0 | 1 | 2 | 3 | 4 | 5;
+    hitLevel?: CardioHitLevel;
     hitDuration?: 10 | 15 | 25;
   }) => Promise<void>;
   onStatusChange?: (status: WorkoutBlockStatus) => Promise<void>;
@@ -333,54 +334,45 @@ export default function WarmupCard({
                 <div className="space-y-3 sm:col-span-2">
                   <div>
                     <p className="text-xs font-bold text-blue-950">
-                      Nivel Smart HIT
+                      Nivel de cardio HIIT
                     </p>
-                    <div className="mt-2 grid grid-cols-6 gap-1">
+                    <div className="mt-2 grid grid-cols-5 gap-2">
                       {cardioPresentation.hitLevels.map((level) => (
                         <button
                           type="button"
-                          key={level}
+                          key={level.value}
                           disabled={disabled || timerState === "running"}
                           onClick={() =>
-                            void onCardioSettings({ hitLevel: level }).catch(
+                            void onCardioSettings({ hitLevel: level.value }).catch(
                               () => undefined,
                             )
                           }
-                          className={`rounded-lg py-2 text-xs font-black transition ${warmup.hitLevel === level ? "bg-slate-950 text-white ring-2 ring-blue-300" : "bg-white text-slate-700 ring-1 ring-blue-200"}`}
+                          aria-label={`Nivel ${level.value}: ${level.label}`}
+                          aria-pressed={warmup.hitLevel === level.value}
+                          className={`flex min-h-16 flex-col items-center justify-center rounded-xl px-1 py-2 text-center transition ${warmup.hitLevel === level.value ? "bg-slate-950 text-white shadow-lg ring-2 ring-blue-300" : `${effortTone(level.color)} hover:-translate-y-0.5`}`}
                         >
-                          {level}
+                          <span className="text-2xl leading-none" aria-hidden="true">{level.face}</span>
+                          <span className="mt-1 hidden text-[9px] font-black leading-tight min-[360px]:block">{level.label}</span>
                         </button>
                       ))}
                     </div>
                   </div>
-                  <label className="block text-xs font-bold text-blue-950">
-                    Duración oficial
-                    <select
-                      value={warmup.hitDuration ?? 15}
-                      disabled={disabled || timerState === "running"}
-                      onChange={(event) =>
-                        void onCardioSettings({
-                          hitDuration: Number(event.target.value) as
-                            10 | 15 | 25,
-                        }).catch(() => undefined)
-                      }
-                      className="mt-1 w-full rounded-lg border border-blue-300 bg-white px-3 py-2 text-sm font-bold text-slate-900"
-                    >
-                      {cardioPresentation.hitDurations.map((duration) => <option key={duration} value={duration}>{duration} minutos</option>)}
-                    </select>
-                  </label>
-                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-5 sm:gap-1">
-                    {cardioPresentation.efforts.map((item) => (
-                      <div
-                        key={item.label}
-                        className={`rounded-lg p-2 text-center ${effortTone(item.color)}`}
-                      >
-                        <span className="block text-xl">{item.face}</span>
-                        <span className="text-[10px] font-black">
-                          {item.label}
-                        </span>
-                      </div>
-                    ))}
+                  <div>
+                    <p className="text-xs font-bold text-blue-950">Duración</p>
+                    <div className="mt-2 grid grid-cols-3 gap-2">
+                      {cardioPresentation.hitDurations.map((duration) => (
+                        <button
+                          type="button"
+                          key={duration}
+                          disabled={disabled || timerState === "running"}
+                          onClick={() => void onCardioSettings({ hitDuration: duration }).catch(() => undefined)}
+                          aria-pressed={(warmup.hitDuration ?? 15) === duration}
+                          className={`min-h-12 rounded-xl px-2 py-2 text-sm font-black transition ${warmup.hitDuration === duration || (!warmup.hitDuration && duration === 15) ? "bg-blue-600 text-white shadow-md ring-2 ring-blue-300" : "bg-white text-slate-700 ring-1 ring-blue-200 hover:bg-blue-50"}`}
+                        >
+                          {duration} min
+                        </button>
+                      ))}
+                    </div>
                   </div>
                 </div>
               )}
@@ -497,15 +489,15 @@ export default function WarmupCard({
             )}
           </div>
           {mode === "cardio" && warmup.intervals?.length ? (
-            <div className="mt-4">
+            <div className="mt-5">
               <p className="text-sm font-black text-slate-900">
                 Guía minuto a minuto
               </p>
-              <div className="mt-2 flex snap-x gap-2 overflow-x-auto pb-2 sm:grid sm:grid-cols-3 sm:overflow-visible sm:pb-0 lg:grid-cols-5">
+              <div className="mt-3 flex snap-x snap-mandatory gap-3 overflow-x-auto px-1 py-1 pb-3 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-5">
                 {warmup.intervals.map((interval) => (
                   <div
                     key={interval.minute}
-                    className={`min-w-28 snap-start rounded-lg p-2 text-xs ring-1 sm:min-w-0 ${currentInterval?.minute === interval.minute && timerState !== "idle" ? "scale-105 shadow-md ring-2 ring-slate-900" : ""} ${effortTone(interval.color)}`}
+                    className={`min-w-32 snap-start rounded-xl p-3 text-xs ring-1 sm:min-w-0 ${currentInterval?.minute === interval.minute && timerState !== "idle" ? "shadow-md ring-2 ring-slate-900" : ""} ${effortTone(interval.color)}`}
                   >
                     <span className="mr-1 text-base">{interval.face}</span>
                     <strong>Min {interval.minute}</strong>

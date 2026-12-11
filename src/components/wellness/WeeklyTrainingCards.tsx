@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import type {
+  CardioHitLevel,
   ExerciseItem,
   TrainingPlan,
   WorkoutBlockStatus,
@@ -46,7 +47,7 @@ export default function WeeklyTrainingCards({
     machine?: "treadmill" | "bike" | "elliptical" | "stairs";
     mode?: "standard" | "hiit";
     intensity?: "low" | "moderate" | "high";
-    hitLevel?: 0 | 1 | 2 | 3 | 4 | 5;
+    hitLevel?: CardioHitLevel;
     hitDuration?: 10 | 15 | 25;
   }) => Promise<void>;
 }) {

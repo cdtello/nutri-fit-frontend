@@ -47,7 +47,7 @@ export interface TrainingPlan {
   cardioMachine: 'none' | 'treadmill' | 'bike' | 'elliptical' | 'stairs';
   cardioMode: 'standard' | 'hiit';
   cardioIntensity: 'low' | 'moderate' | 'high';
-  cardioHitLevel: 0 | 1 | 2 | 3 | 4 | 5;
+  cardioHitLevel: CardioHitLevel;
   cardioHitDuration: 10 | 15 | 25;
   cardioOptions?: Array<{ id: string; name: string; gifUrl: string }>;
   presentation: {
@@ -57,9 +57,8 @@ export interface TrainingPlan {
     cardio: {
       modes: Array<{ value: 'standard' | 'hiit'; label: string; machine?: 'treadmill' }>;
       intensities: Array<{ value: 'low' | 'moderate' | 'high'; label: string }>;
-      hitLevels: Array<0 | 1 | 2 | 3 | 4 | 5>;
+      hitLevels: Array<{ value: CardioHitLevel; color: CardioInterval['color']; face: string; label: string }>;
       hitDurations: Array<10 | 15 | 25>;
-      efforts: Array<{ color: CardioInterval['color']; face: string; label: string }>;
       descriptions: { standard: string; hiit: string };
     };
   };
@@ -69,7 +68,7 @@ export interface TrainingPlan {
     durationMinutes: number;
     cardioMinutes?: number;
     recovery?: boolean;
-    cardio?: { machine: string; minutes: number; pace: 'suave' | 'moderado'; mode?: 'standard' | 'hiit'; intensity?: 'low' | 'moderate' | 'high'; hitLevel?: 0 | 1 | 2 | 3 | 4 | 5; hitDuration?: 10 | 15 | 25; intervals?: CardioInterval[]; estimatedCalories?: { min: number; max: number } };
+    cardio?: { machine: string; minutes: number; pace: 'suave' | 'moderado'; mode?: 'standard' | 'hiit'; intensity?: 'low' | 'moderate' | 'high'; hitLevel?: CardioHitLevel; hitDuration?: 10 | 15 | 25; intervals?: CardioInterval[]; estimatedCalories?: { min: number; max: number } };
     warmup?: { machine: string; minutes: number; pace: 'suave'; estimatedCalories: { min: number; max: number } };
     block?: { exerciseIds: string[]; rounds: number; restSeconds: number };
     blocks?: Array<{
@@ -104,6 +103,8 @@ export interface CardioInterval {
   face?: string;
   color?: 'green' | 'blue' | 'yellow' | 'orange' | 'red';
 }
+
+export type CardioHitLevel = 1 | 2 | 3 | 4 | 5;
 
 export type ExerciseItem = TrainingPlan['sessions'][number]['exercises'][number];
 
