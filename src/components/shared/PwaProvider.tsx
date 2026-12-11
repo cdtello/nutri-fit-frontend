@@ -64,28 +64,28 @@ export default function PwaProvider() {
 
   return (
     <aside
-      className="relative z-40 mx-3 mt-3 max-w-md rounded-2xl border border-blue-200 bg-white p-4 shadow-lg sm:mx-auto"
+      className="premium-panel relative z-40 mx-3 mt-3 max-w-md rounded-2xl p-4 text-white sm:mx-auto"
       aria-label="Instalar NutriFit"
     >
       <button
         type="button"
         onClick={dismiss}
         aria-label="Cerrar sugerencia de instalación"
-        className="absolute right-2 top-2 grid h-8 w-8 place-items-center rounded-full text-slate-500 hover:bg-slate-100"
+        className="absolute right-2 top-2 grid h-8 w-8 place-items-center rounded-full text-slate-400 hover:bg-white/5 hover:text-white"
       >
         ✕
       </button>
       <div className="pr-8">
-        <p className="font-black text-slate-950">
+        <p className="font-black text-white">
           Instala NutriFit en tu teléfono
         </p>
-        <p className="mt-1 text-xs leading-relaxed text-slate-600">
+        <p className="mt-1 text-xs leading-relaxed text-slate-400">
           Úsala desde tu pantalla de inicio como una app, sin descargarla desde
           una tienda.
         </p>
       </div>
       {showHelp && isIos ? (
-        <div className="mt-3 rounded-xl bg-blue-50 p-3 text-sm text-blue-950">
+        <div className="mt-3 rounded-xl border border-blue-400/20 bg-blue-500/10 p-3 text-sm text-blue-100">
           <strong>En Safari:</strong> toca Compartir{" "}
           <span aria-hidden="true">□↑</span> y luego{" "}
           <strong>“Añadir a pantalla de inicio”</strong>.

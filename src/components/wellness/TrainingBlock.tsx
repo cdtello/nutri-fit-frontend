@@ -451,9 +451,7 @@ export default function TrainingBlock({
             </div>
           ) : phase === "countdown" ? (
             <div className="flex min-h-[32rem] flex-col items-center justify-center px-6 py-10 text-center">
-              <span className="text-5xl" aria-hidden="true">
-                ⏱️
-              </span>
+              <span className="grid size-14 place-items-center rounded-2xl border border-blue-400/20 bg-blue-500/10 text-blue-300" aria-hidden="true"><TimerIcon /></span>
               <p className="mt-4 text-xs font-black uppercase tracking-[0.2em] text-amber-700">
                 Descanso
               </p>
@@ -479,9 +477,7 @@ export default function TrainingBlock({
             </div>
           ) : (
             <div className="flex min-h-[32rem] flex-col items-center justify-center px-6 text-center">
-              <span className="text-6xl" aria-hidden="true">
-                ✅
-              </span>
+              <span className="grid size-16 place-items-center rounded-2xl border border-emerald-400/20 bg-emerald-500/10 text-emerald-300" aria-hidden="true"><CheckIcon /></span>
               <p className="mt-4 text-2xl font-black text-emerald-900">
                 Bloque terminado
               </p>
@@ -561,7 +557,7 @@ export default function TrainingBlock({
         })}
       </div>
       {phase === "exercise" && activeExercise && status === "pending" && (
-        <div className="sticky bottom-0 z-20 border-t border-emerald-200 bg-white/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_30px_rgba(15,23,42,0.16)] backdrop-blur sm:hidden">
+        <div className="sticky bottom-0 z-20 border-t border-emerald-400/25 bg-[#0b121e]/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-14px_36px_rgba(0,0,0,0.42)] backdrop-blur-xl sm:hidden">
           <div className="mx-auto flex max-w-lg items-center gap-3">
             <p className="min-w-0 flex-1 text-xs font-black uppercase tracking-wide text-emerald-700">
               Serie {round}/{rounds} ·{" "}
@@ -588,3 +584,6 @@ function formatTime(seconds: number) {
   const remainder = seconds % 60;
   return `${String(minutes).padStart(2, "0")}:${String(remainder).padStart(2, "0")}`;
 }
+
+function TimerIcon() { return <svg viewBox="0 0 24 24" className="size-7" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="12" cy="13" r="8" /><path d="M9 2h6M12 5v3m0 5 3-2" strokeLinecap="round" /></svg>; }
+function CheckIcon() { return <svg viewBox="0 0 24 24" className="size-8" fill="none" stroke="currentColor" strokeWidth="2"><path d="m5 12 4 4L19 6" strokeLinecap="round" strokeLinejoin="round" /></svg>; }

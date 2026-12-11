@@ -12,7 +12,7 @@ export default function ActiveBlockStage({
       data-active-workout-stage={active || undefined}
       className={
         active
-          ? "max-sm:fixed max-sm:inset-0 max-sm:z-[80] max-sm:h-[100dvh] max-sm:overflow-y-auto max-sm:overscroll-contain max-sm:bg-slate-50"
+          ? "max-sm:fixed max-sm:inset-0 max-sm:z-[80] max-sm:h-[100dvh] max-sm:overflow-y-auto max-sm:overscroll-contain max-sm:bg-[#070b14]"
           : "scroll-mt-20 sm:scroll-mt-24"
       }
     >

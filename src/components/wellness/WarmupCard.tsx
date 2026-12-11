@@ -186,10 +186,10 @@ export default function WarmupCard({
       </header>
       {mobileFocusMode && (
         <div
-          className="flex min-h-[calc(100dvh-7.5rem)] flex-col items-center justify-center bg-gradient-to-b from-amber-50 to-white px-5 py-8 text-center sm:hidden"
+          className="flex min-h-[calc(100dvh-7.5rem)] flex-col items-center justify-center bg-gradient-to-b from-[#101722] to-[#070b14] px-5 py-8 text-center sm:hidden"
           aria-live="polite"
         >
-          <div className="relative aspect-square w-full max-w-56 overflow-hidden rounded-3xl bg-white p-4 shadow-sm ring-1 ring-amber-200">
+          <div className="relative aspect-square w-full max-w-56 overflow-hidden rounded-3xl border border-white/10 bg-white p-4 shadow-[0_24px_60px_rgba(0,0,0,0.35)]">
             <img
               src={selected?.gifUrl ?? ""}
               alt={`${title} en ${machineName}`}

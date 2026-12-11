@@ -13,17 +13,18 @@ export default function AuthCard({
   footer: { text: string; label: string; href: string };
 }) {
   return (
-    <section className="min-h-[75vh] bg-slate-50 px-6 py-16">
-      <div className="mx-auto max-w-md rounded-3xl border border-slate-200 bg-white p-8 shadow-xl shadow-slate-200/50">
+    <section className="premium-shell min-h-[75vh] px-6 py-16">
+      <div className="premium-panel mx-auto max-w-md rounded-[2rem] p-8">
         <div className="mb-8 text-center">
-          <div className="mb-4 text-4xl">🥗</div>
-          <h1 className="text-3xl font-bold text-slate-900">{title}</h1>
-          <p className="mt-2 text-slate-600">{subtitle}</p>
+          <div className="mx-auto mb-5 grid size-14 place-items-center rounded-2xl border border-blue-400/20 bg-blue-500/10 text-blue-300"><svg aria-hidden="true" viewBox="0 0 24 24" className="size-7" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M4 13h4l2-6 4 11 2-5h4" strokeLinecap="round" strokeLinejoin="round" /></svg></div>
+          <p className="premium-eyebrow">NutriFit performance</p>
+          <h1 className="mt-2 text-3xl font-black tracking-tight text-white">{title}</h1>
+          <p className="mt-2 text-slate-400">{subtitle}</p>
         </div>
         {children}
-        <p className="mt-6 text-center text-sm text-slate-600">
+        <p className="mt-6 text-center text-sm text-slate-400">
           {footer.text}{' '}
-          <Link className="font-semibold text-blue-600 hover:text-blue-700" href={footer.href}>
+          <Link className="font-bold text-blue-300 hover:text-blue-200" href={footer.href}>
             {footer.label}
           </Link>
         </p>

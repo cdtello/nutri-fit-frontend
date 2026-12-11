@@ -23,17 +23,17 @@ export default function SectionContainer({
   };
 
   return (
-    <div className={`py-16 px-6 ${backgroundColor}`}>
+    <div className={`border-t border-white/[0.05] px-6 py-20 ${backgroundColor}`}>
       <div className={`${maxWidthClasses[maxWidth]} mx-auto`}>
         {(title || subtitle) && (
           <div className="text-center mb-12">
             {title && (
-              <h2 className="text-3xl font-bold text-gray-800 mb-4">
+              <h2 className="mb-4 text-3xl font-black tracking-tight text-white sm:text-4xl">
                 {title}
               </h2>
             )}
             {subtitle && (
-              <p className="text-gray-600 max-w-2xl mx-auto">
+              <p className="mx-auto max-w-2xl text-slate-400">
                 {subtitle}
               </p>
             )}

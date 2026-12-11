@@ -10,24 +10,22 @@ import {
 // Esta es nuestra página principal (Home) - se muestra en la ruta "/"
 export default function Home() {
   return (
-    <main className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-green-50">
+    <main className="premium-shell min-h-screen">
       {/* Hero Section - Ahora usando componente reutilizable */}
       <HeroSection
         title={
           <>
-            🥗 <span className="text-blue-600">Nutri</span>
-            <span className="text-green-600">Fit</span>
+            <span className="text-white">Nutri</span>
+            <span className="text-blue-400">Fit</span>
           </>
         }
         subtitle="Tu plataforma integral para un estilo de vida saludable. Nutrición personalizada, entrenamientos efectivos y seguimiento completo."
         primaryCta={{
           text: 'Crear mi cuenta',
           href: '/register',
-          icon: '✨',
         }}
         secondaryCta={{
           text: 'Iniciar sesión',
-          icon: '🔐',
           href: '/login',
         }}
       />
@@ -36,17 +34,17 @@ export default function Home() {
       <SectionContainer title="¿Por qué elegir NutriFit?">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           <FeatureCard
-            icon="🍎"
+            icon="nutrition"
             title="Nutrición Personalizada"
             description="Planes alimentarios adaptados a tus necesidades, objetivos y preferencias dietéticas."
           />
           <FeatureCard
-            icon="💪"
+            icon="training"
             title="Entrenamientos Efectivos"
             description="Rutinas de ejercicio diseñadas por profesionales para maximizar tus resultados."
           />
           <FeatureCard
-            icon="📈"
+            icon="progress"
             title="Seguimiento Completo"
             description="Monitorea tu progreso con métricas detalladas y análisis inteligentes."
           />
