@@ -2,6 +2,7 @@
 
 import { FormEvent, useState } from 'react';
 import AuthCard from '../../components/auth/AuthCard';
+import { PremiumButton, PremiumNotice } from '../../components/ui';
 import { login } from '../../modules/auth/authService';
 
 export default function LoginPage() {
@@ -29,8 +30,8 @@ export default function LoginPage() {
       <form className="space-y-5" onSubmit={submit}>
         <label className="block text-sm font-medium text-slate-700">Correo electrónico<input required type="email" value={email} onChange={(event) => setEmail(event.target.value)} className="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100" /></label>
         <label className="block text-sm font-medium text-slate-700">Contraseña<input required type="password" value={password} onChange={(event) => setPassword(event.target.value)} className="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100" /></label>
-        {error && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
-        <button disabled={loading} className="w-full rounded-xl bg-blue-600 px-5 py-3 font-semibold text-white hover:bg-blue-700 disabled:opacity-60">{loading ? 'Ingresando…' : 'Iniciar sesión'}</button>
+        {error && <PremiumNotice tone="danger">{error}</PremiumNotice>}
+        <PremiumButton disabled={loading} className="w-full">{loading ? 'Ingresando…' : 'Iniciar sesión'}</PremiumButton>
       </form>
     </AuthCard>
   );

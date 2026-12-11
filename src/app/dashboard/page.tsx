@@ -5,6 +5,8 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { getCurrentUser, updateProfile } from '../../modules/auth/authService';
 import type { AuthUser, ProfileRequest } from '../../modules/auth/types';
+import { PremiumBadge, PremiumButton, PremiumCard, PremiumIcon, PremiumNotice } from '../../components/ui';
+import type { PremiumIconName } from '../../components/ui';
 
 const goals: Record<string, string> = {
   lose_weight: 'Bajar grasa',
@@ -63,20 +65,20 @@ export default function DashboardPage() {
   return (
     <div className="premium-shell min-h-[75vh] px-4 py-8 sm:px-6 sm:py-12">
       <div className="mx-auto max-w-6xl">
-        <div className="premium-panel relative mb-8 overflow-hidden rounded-[2rem] p-7 text-white sm:p-9">
+        <PremiumCard className="relative mb-8 overflow-hidden p-7 text-white sm:p-9">
           <div className="absolute -right-20 -top-28 size-72 rounded-full bg-blue-500/15 blur-3xl" />
           <div className="relative">
             <p className="premium-eyebrow">Tu espacio personal</p>
             <h1 className="mt-3 text-3xl font-black tracking-[-0.04em] sm:text-5xl">Hola, {user.name.split(' ')[0]}</h1>
             <p className="mt-3 max-w-xl text-sm leading-relaxed text-slate-400 sm:text-base">Completa tus datos para que NutriFit adapte cada recomendación a tu cuerpo, objetivo y ritmo.</p>
           </div>
-        </div>
+        </PremiumCard>
 
         <div className="grid gap-8 lg:grid-cols-[1.4fr_0.8fr]">
-          <form onSubmit={save} className="premium-panel rounded-3xl p-7">
+          <form onSubmit={save} className="premium-card p-5 sm:p-7">
             <div className="mb-6 flex items-center justify-between">
               <div><h2 className="text-2xl font-bold text-slate-900">Mi perfil de bienestar</h2><p className="text-sm text-slate-500">Esta información es privada y pertenece a tu cuenta.</p></div>
-              <span className={`rounded-full px-3 py-1 text-xs font-semibold ${profileComplete ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}`}>{profileComplete ? 'Completo' : 'Pendiente'}</span>
+              <PremiumBadge tone={profileComplete ? 'success' : 'warning'}>{profileComplete ? 'Completo' : 'Pendiente'}</PremiumBadge>
             </div>
             <div className="grid gap-5 md:grid-cols-2">
               <Input label="Nombre" value={form.name} onChange={(value) => setForm({ ...form, name: value })} />
@@ -88,15 +90,15 @@ export default function DashboardPage() {
               <Select label="Objetivo principal" value={form.fitnessGoal} onChange={(fitnessGoal) => setForm({ ...form, fitnessGoal })} options={goals} />
               <Select label="Nivel de actividad" value={form.activityLevel} onChange={(activityLevel) => setForm({ ...form, activityLevel })} options={{ sedentary: 'Sedentario', light: 'Ligero', moderate: 'Moderado', active: 'Activo', very_active: 'Muy activo' }} />
             </div>
-            {message && <p className="mt-5 rounded-xl bg-blue-50 p-3 text-sm text-blue-700">{message}</p>}
-            <button disabled={saving} className="mt-6 rounded-xl bg-blue-600 px-6 py-3 font-semibold text-white hover:bg-blue-700 disabled:opacity-60">{saving ? 'Guardando…' : 'Guardar mi perfil'}</button>
+            {message && <PremiumNotice tone="info" className="mt-5">{message}</PremiumNotice>}
+            <PremiumButton disabled={saving} icon="save" className="mt-6 w-full sm:w-auto">{saving ? 'Guardando…' : 'Guardar mi perfil'}</PremiumButton>
           </form>
 
           <aside className="space-y-5">
-            <Card href="/nutrition" icon="nutrition" title="Plan nutricional" text={profileComplete ? 'Consulta tus calorías, macros y comidas sugeridas.' : 'Completa tu perfil para comenzar.'} />
-            <Card href="/training" icon="training" title="Entrenamiento" text="Consulta tu rutina semanal y ejercicios recomendados." />
-            <Card href="/progress" icon="progress" title="Progreso" text="Registra medidas y revisa tu evolución semana a semana." />
-            {user.role === 'Admin' && <button onClick={() => router.push('/admin/users')} className="w-full rounded-2xl bg-slate-900 p-4 font-semibold text-white hover:bg-slate-800">Abrir administración de usuarios</button>}
+            <Card href="/nutrition" icon="apple" title="Plan nutricional" text={profileComplete ? 'Consulta tus calorías, macros y comidas sugeridas.' : 'Completa tu perfil para comenzar.'} />
+            <Card href="/training" icon="dumbbell" title="Entrenamiento" text="Consulta tu rutina semanal y ejercicios recomendados." />
+            <Card href="/progress" icon="chart" title="Progreso" text="Registra medidas y revisa tu evolución semana a semana." />
+            {user.role === 'Admin' && <PremiumButton onClick={() => router.push('/admin/users')} variant="secondary" className="w-full">Abrir administración de usuarios</PremiumButton>}
           </aside>
         </div>
       </div>
@@ -112,11 +114,6 @@ function Select({ label, value, onChange, options }: { label: string; value?: st
   return <label className="text-sm font-medium text-slate-700">{label}<select value={value ?? ''} onChange={(event) => onChange(event.target.value)} className="mt-2 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-900"><option value="">Selecciona una opción</option>{Object.entries(options).map(([key, text]) => <option key={key} value={key}>{text}</option>)}</select></label>;
 }
 
-function Card({ href, icon, title, text }: { href: string; icon: 'nutrition' | 'training' | 'progress'; title: string; text: string }) {
-  return <Link href={href} className="premium-panel group block rounded-2xl p-5 transition hover:-translate-y-0.5 hover:border-blue-400/30"><div className="grid size-10 place-items-center rounded-xl border border-blue-400/20 bg-blue-500/10 text-blue-300"><SectionIcon name={icon} /></div><h3 className="mt-4 font-black text-white">{title}</h3><p className="mt-1 text-sm leading-relaxed text-slate-400">{text}</p><span className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-blue-300">Abrir sección <span aria-hidden="true" className="transition-transform group-hover:translate-x-1">→</span></span></Link>;
-}
-
-function SectionIcon({ name }: { name: 'nutrition' | 'training' | 'progress' }) {
-  const paths = { nutrition: <><path d="M12 7c-3-3-8-1-8 4 0 5 4 9 8 9s8-4 8-9c0-5-5-7-8-4Z" /><path d="M12 7c0-2 1-4 4-4" /></>, training: <><path d="M6 9v6M18 9v6M3 10v4M21 10v4M6 12h12" /></>, progress: <><path d="M4 19V5M4 19h16m-13-4 4-4 3 2 5-6" /></> };
-  return <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{paths[name]}</svg>;
+function Card({ href, icon, title, text }: { href: string; icon: PremiumIconName; title: string; text: string }) {
+  return <Link href={href} className="premium-panel group block rounded-2xl p-5 transition hover:-translate-y-0.5 hover:border-blue-400/30"><div className="grid size-10 place-items-center rounded-xl border border-blue-400/20 bg-blue-500/10 text-blue-300"><PremiumIcon name={icon} className="size-5" /></div><h3 className="mt-4 font-black text-white">{title}</h3><p className="mt-1 text-sm leading-relaxed text-slate-400">{text}</p><span className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-blue-300">Abrir sección <span aria-hidden="true" className="transition-transform group-hover:translate-x-1">→</span></span></Link>;
 }

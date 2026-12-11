@@ -10,6 +10,7 @@ import type {
 } from "../../modules/wellness/types";
 import MaxWeightControl from "./MaxWeightControl";
 import LoadModeControl from "./LoadModeControl";
+import { PremiumButton, PremiumIcon } from "../ui";
 
 type PlanBlock = NonNullable<
   TrainingPlan["sessions"][number]["blocks"]
@@ -287,13 +288,15 @@ export default function TrainingBlock({
             </span>
           ) : null}
           {status === "pending" && phase === "idle" && (
-            <button
+            <PremiumButton
               type="button"
               onClick={start}
-              className="col-span-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-black text-white hover:bg-emerald-700 sm:col-span-1"
+              className="col-span-2 sm:col-span-1"
+              icon="play"
+              variant="success"
             >
-              ▶ Iniciar bloque
-            </button>
+              Iniciar bloque
+            </PremiumButton>
           )}
           {status === "pending" && (
             <button
@@ -341,8 +344,8 @@ export default function TrainingBlock({
               </div>
             ) : (
               <div>
-                <p className="text-lg font-black text-emerald-900">
-                  ✓ Bloque terminado
+                <p className="flex items-center gap-2 text-lg font-black text-emerald-900">
+                  <PremiumIcon name="check" className="size-5" /> Bloque terminado
                 </p>
                 <p className="text-sm text-emerald-800">
                   Completaste {rounds} {rounds === 1 ? "serie" : "series"}.
@@ -351,16 +354,18 @@ export default function TrainingBlock({
             )}
 
             {phase === "exercise" && (
-              <button
+              <PremiumButton
                 type="button"
                 onClick={() => void finishExercise()}
-                className="hidden rounded-xl bg-emerald-600 px-5 py-3 text-sm font-black text-white shadow-sm hover:bg-emerald-700 sm:block"
+                className="hidden sm:inline-flex"
+                icon="check"
+                variant="success"
               >
-                ✓ Terminé{" "}
+                Terminé{" "}
                 {combined
                   ? String.fromCharCode(65 + exerciseIndex)
                   : "la serie"}
-              </button>
+              </PremiumButton>
             )}
             {phase === "countdown" && (
               <div className="flex items-center gap-3">

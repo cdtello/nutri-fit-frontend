@@ -3,6 +3,7 @@
 import { useEffect, useId, useState } from 'react';
 import NutritionMealBuilder from '../../components/wellness/NutritionMealBuilder';
 import WellnessLayout, { ErrorPanel, LoadingPanel } from '../../components/wellness/WellnessLayout';
+import { PremiumButton, PremiumIcon } from '../../components/ui';
 import { updateProfile } from '../../modules/auth/authService';
 import type { BasalSex, ExerciseIntensity, ExerciseType, NutritionPlan } from '../../modules/wellness/types';
 import { getNutritionPlan } from '../../modules/wellness/wellnessService';
@@ -66,7 +67,7 @@ export default function NutritionPage() {
   };
 
   return (
-    <WellnessLayout icon="🍎" title="Mi plan nutricional" subtitle="Explora tu gasto estimado y ajusta un déficit que puedas sostener.">
+    <WellnessLayout icon="apple" title="Mi plan nutricional" subtitle="Explora tu gasto estimado y ajusta un déficit que puedas sostener.">
       {error ? <ErrorPanel message={error} /> : !plan ? <LoadingPanel /> : (
         <div className="space-y-8">
           <section className="rounded-3xl bg-gradient-to-br from-slate-900 to-blue-950 p-7 text-white shadow-lg">
@@ -103,7 +104,7 @@ export default function NutritionPage() {
                 </div>
                 <div className="mt-4 grid grid-cols-2 gap-3 text-sm"><ExerciseMetric label="Por sesión" value={`${plan.exerciseExpenditure.sessionCalories} kcal`} /><ExerciseMetric label="Por semana" value={`${plan.exerciseExpenditure.weeklyCalories} kcal`} /><ExerciseMetric label="Promedio diario" value={`${plan.exerciseExpenditure.averageDailyCalories} kcal`} /><ExerciseMetric label="Déficit diario" value={`${plan.selectedTarget.dailyDeficit} kcal`} /></div>
                 <p className="mt-2 text-xs text-blue-200">Se suma el gasto extra estimado, repartido entre los 7 días. En fuerza, incluye los descansos dentro del tiempo de sesión.</p>
-                <button type="button" disabled={savingActivity} onClick={saveActivity} className="mt-4 w-full rounded-xl bg-blue-600 px-4 py-3 font-bold text-white shadow-lg shadow-blue-950/30 hover:bg-blue-500 disabled:opacity-60">{savingActivity ? 'Guardando…' : 'Guardar actividad y crear rutina'}</button>
+                <PremiumButton type="button" disabled={savingActivity} onClick={saveActivity} icon="save" className="mt-4 w-full">{savingActivity ? 'Guardando…' : 'Guardar actividad y crear rutina'}</PremiumButton>
                 {activityMessage && <p className="mt-2 text-center text-xs font-semibold text-emerald-100">{activityMessage}</p>}
                 {plan.selectedTarget.minimumApplied && <p className="mt-3 rounded-lg bg-white/10 p-3 text-xs text-blue-100">La meta se ajustó al mínimo configurado. El porcentaje efectivo es {plan.selectedTarget.effectivePercentage.toFixed(1)}%.</p>}
               </div>
@@ -111,7 +112,7 @@ export default function NutritionPage() {
           </section>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5"><Metric label="Meta seleccionada" value={`${plan.selectedTarget.calories} kcal`} color="blue" /><Metric label="Proteína" value={`${plan.targetMacros.protein} g`} color="emerald" /><Metric label="Carbohidratos" value={`${plan.targetMacros.carbs} g`} color="amber" /><Metric label="Grasas" value={`${plan.targetMacros.fat} g`} color="rose" /><Metric label="Agua" value={`${plan.waterLiters} L`} color="cyan" /></div>
           <NutritionMealBuilder targets={plan.targetMacros} sex={sex} deficit={deficit} />
-          <section className="rounded-2xl bg-slate-900 p-6 text-white"><h2 className="text-xl font-bold">Recomendaciones</h2><ul className="mt-3 space-y-2 text-slate-200">{plan.guidance.map((item) => <li key={item}>✓ {item}</li>)}</ul></section>
+          <section className="premium-panel rounded-2xl p-6 text-white"><h2 className="text-xl font-bold">Recomendaciones</h2><ul className="mt-3 space-y-2 text-slate-200">{plan.guidance.map((item) => <li key={item} className="flex items-start gap-2"><PremiumIcon name="check" className="mt-0.5 size-4 shrink-0 text-emerald-400" /><span>{item}</span></li>)}</ul></section>
         </div>
       )}
     </WellnessLayout>

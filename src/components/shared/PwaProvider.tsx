@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { PremiumButton } from "../ui";
 
 type InstallPromptEvent = Event & {
   prompt: () => Promise<void>;
@@ -91,13 +92,14 @@ export default function PwaProvider() {
           <strong>“Añadir a pantalla de inicio”</strong>.
         </div>
       ) : (
-        <button
+        <PremiumButton
           type="button"
           onClick={() => void install()}
-          className="mt-3 w-full rounded-xl bg-blue-600 px-4 py-3 text-sm font-black text-white hover:bg-blue-700"
+          className="mt-3 w-full"
+          icon="sparkles"
         >
           {isIos ? "Ver cómo instalar en iPhone" : "Instalar NutriFit"}
-        </button>
+        </PremiumButton>
       )}
     </aside>
   );

@@ -7,6 +7,7 @@ import ExerciseRow from '../../components/wellness/ExerciseRow';
 import Metric from '../../components/wellness/Metric';
 import WeeklyTrainingCards from '../../components/wellness/WeeklyTrainingCards';
 import WellnessLayout, { ErrorPanel, LoadingPanel } from '../../components/wellness/WellnessLayout';
+import { PremiumButton, PremiumCard } from '../../components/ui';
 import { bodyPartLabel, equipmentLabel } from '../../modules/wellness/labels';
 import { getExerciseCatalog, getTrainingPlan, saveExerciseMax, saveTrainingPlan, updateCardioPreferences, updateTrainingExercise } from '../../modules/wellness/wellnessService';
 import type { ExerciseItem, TrainingPlan } from '../../modules/wellness/types';
@@ -39,15 +40,15 @@ export default function TrainingPage() {
   };
 
   if (plan?.type === 'mixed' && plan.sessions.length >= 6) {
-    return <WellnessLayout icon="💪" title="Mi entrenamiento" subtitle="Tu rutina semanal por bloques.">
+    return <WellnessLayout icon="dumbbell" title="Mi entrenamiento" subtitle="Tu rutina semanal por bloques.">
       <WeeklyTrainingCards plan={plan} catalog={catalog} busy={saving} message={message} onSaveMax={updateMax} onReplaceExercise={replaceInteractiveExercise} onChangeLoadMode={changeInteractiveLoad} onChangeCardioSettings={changeInteractiveCardio} />
     </WellnessLayout>;
   }
 
-  return <WellnessLayout icon="💪" title="Mi entrenamiento" subtitle="Rutina editable con ejercicios de gimnasio, abdominales y cardio.">{error ? <ErrorPanel message={error} /> : !plan ? <LoadingPanel /> : plan.sessions.length === 0 ? <EmptyTraining /> : <div className="space-y-7">
+  return <WellnessLayout icon="dumbbell" title="Mi entrenamiento" subtitle="Rutina editable con ejercicios de gimnasio, abdominales y cardio.">{error ? <ErrorPanel message={error} /> : !plan ? <LoadingPanel /> : plan.sessions.length === 0 ? <EmptyTraining /> : <div className="space-y-7">
     <section className="rounded-3xl bg-gradient-to-br from-slate-950 to-blue-950 p-7 text-white shadow-lg"><div className="flex flex-wrap items-end justify-between gap-5"><div><p className="text-sm font-semibold uppercase tracking-wide text-blue-300">Tu semana de entrenamiento</p><h2 className="mt-2 text-3xl font-black">{plan.daysPerWeek} días organizados</h2><p className="mt-2 max-w-2xl text-sm text-blue-100">Cada día agrupa músculos compatibles. Priorizamos poleas, prensa, máquinas guiadas, Smith y pesas habituales de Smart Fit; el core aparece 2 o 3 veces por semana.</p></div><Link href="/nutrition" className="rounded-xl bg-white/10 px-4 py-3 text-sm font-bold">Editar días e intensidad</Link></div></section>
     <div className="grid gap-4 sm:grid-cols-3"><Metric color="blue" label="Frecuencia semanal" value={`${plan.daysPerWeek} días`} /><Metric color="emerald" label="Duración seleccionada" value={`${plan.sessionMinutes} min`} /><Metric color="violet" label="Gasto semanal estimado" value={`${weeklyMin}–${weeklyMax} kcal`} /></div>
-    <section className="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200"><div className="flex flex-wrap items-end justify-between gap-4"><div><h2 className="text-xl font-black text-slate-900">Bloque de cardio</h2><p className="mt-1 max-w-2xl text-sm text-slate-600">Cada día muestra el tiempo total de cardio. En los días mixtos va después de la fuerza. En recuperación, mantén un ritmo suave.</p></div><select value={plan.cardioMachine} onChange={(event) => changeCardio(event.target.value as TrainingPlan['cardioMachine'])} className="rounded-xl border border-slate-300 bg-white px-4 py-3 font-semibold text-slate-900">{plan.cardioOptions?.map((option) => <option key={option.id} value={option.id}>{option.name}</option>)}{plan.type !== 'cardio' && <option value="none">Sin cardio en días de fuerza</option>}</select></div></section>
+    <PremiumCard className="p-6"><div className="flex flex-wrap items-end justify-between gap-4"><div><h2 className="text-xl font-black text-slate-900">Bloque de cardio</h2><p className="mt-1 max-w-2xl text-sm text-slate-600">Cada día muestra el tiempo total de cardio. En los días mixtos va después de la fuerza. En recuperación, mantén un ritmo suave.</p></div><select value={plan.cardioMachine} onChange={(event) => changeCardio(event.target.value as TrainingPlan['cardioMachine'])} className="rounded-xl border border-slate-300 bg-white px-4 py-3 font-semibold text-slate-900">{plan.cardioOptions?.map((option) => <option key={option.id} value={option.id}>{option.name}</option>)}{plan.type !== 'cardio' && <option value="none">Sin cardio en días de fuerza</option>}</select></div></PremiumCard>
     <nav aria-label="Días del plan" className="flex flex-wrap gap-2">
       {plan.sessions.map((session) => <a key={session.day} href={`#dia-${session.day}`} className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-blue-50">Día {session.day}</a>)}
     </nav>
@@ -63,7 +64,7 @@ export default function TrainingPage() {
                 <h2 className="text-xl font-bold">{session.title}</h2>
                 <p className="mt-1 text-sm text-slate-300">{session.durationMinutes} min · {session.intensity}{session.cardioMinutes ? ` · ${session.cardioMinutes} min de cardio` : ''}</p>
               </div>
-              <button onClick={() => setPicker({ day: session.day })} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold">Agregar ejercicio</button>
+              <PremiumButton onClick={() => setPicker({ day: session.day })} icon="add" className="text-sm">Agregar ejercicio</PremiumButton>
             </header>
             <div className="overflow-x-auto">
               <table aria-label={`Rutina del día ${session.day}`} className="w-full min-w-[760px] text-left text-sm text-slate-800">

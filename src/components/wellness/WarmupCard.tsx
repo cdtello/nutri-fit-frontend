@@ -7,6 +7,7 @@ import type {
   WorkoutBlockStatus,
 } from "../../modules/wellness/types";
 import ExerciseDemoCard from "./ExerciseDemoCard";
+import { PremiumButton } from "../ui";
 
 type TimedMachineBlock = {
   machine: string;
@@ -408,13 +409,14 @@ export default function WarmupCard({
               </div>
               <div className="grid w-full grid-cols-1 gap-2 sm:flex sm:w-auto sm:flex-wrap">
                 {status === "pending" && timerState === "idle" && (
-                  <button
+                  <PremiumButton
                     type="button"
                     onClick={startTimer}
-                    className="rounded-xl bg-emerald-600 px-5 py-3 text-sm font-black text-white hover:bg-emerald-700"
+                    icon="play"
+                    variant="success"
                   >
-                    ▶ Iniciar {actionName}
-                  </button>
+                    Iniciar {actionName}
+                  </PremiumButton>
                 )}
                 {timerState === "running" && (
                   <button

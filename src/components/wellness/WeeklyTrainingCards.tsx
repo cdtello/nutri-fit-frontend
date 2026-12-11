@@ -15,6 +15,7 @@ import TrainingBlock from "./TrainingBlock";
 import WarmupCard from "./WarmupCard";
 import ExercisePicker from "./ExercisePicker";
 import ActiveBlockStage from "./ActiveBlockStage";
+import { PremiumIcon } from "../ui";
 
 export default function WeeklyTrainingCards({
   plan,
@@ -288,7 +289,7 @@ export default function WeeklyTrainingCards({
                 onClick={() => void resetDay()}
                 className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-black text-slate-700 hover:bg-slate-50 disabled:opacity-50"
               >
-                {resetting ? "Reiniciando…" : "↻ Reiniciar día"}
+                {resetting ? "Reiniciando…" : <span className="inline-flex items-center gap-1.5"><PremiumIcon name="refresh" /> Reiniciar día</span>}
               </button>
               <span className="text-lg font-black tabular-nums text-emerald-700">
                 {workout?.progressPercentage ?? 0}%
@@ -303,7 +304,7 @@ export default function WeeklyTrainingCards({
           </div>
           {workout?.status === "completed" && (
             <p className="mt-3 rounded-xl bg-emerald-50 px-3 py-2 text-sm font-bold text-emerald-800">
-              ✓ Entrenamiento guardado como terminado.
+              <span className="inline-flex items-center gap-2"><PremiumIcon name="check" /> Entrenamiento guardado como terminado.</span>
             </p>
           )}
         </div>

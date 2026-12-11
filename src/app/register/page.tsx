@@ -2,6 +2,7 @@
 
 import { FormEvent, useState } from 'react';
 import AuthCard from '../../components/auth/AuthCard';
+import { PremiumButton, PremiumNotice } from '../../components/ui';
 import { register } from '../../modules/auth/authService';
 
 export default function RegisterPage() {
@@ -34,10 +35,10 @@ export default function RegisterPage() {
         <Field label="Correo electrónico" type="email" value={form.email} onChange={(email) => setForm({ ...form, email })} />
         <Field label="Contraseña" type="password" value={form.password} onChange={(password) => setForm({ ...form, password })} hint="Mínimo 8 caracteres, con mayúscula, minúscula y número." />
         <Field label="Confirmar contraseña" type="password" value={form.confirm} onChange={(confirm) => setForm({ ...form, confirm })} />
-        {error && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
-        <button disabled={loading} className="w-full rounded-xl bg-blue-600 px-5 py-3 font-semibold text-white hover:bg-blue-700 disabled:opacity-60">
+        {error && <PremiumNotice tone="danger">{error}</PremiumNotice>}
+        <PremiumButton disabled={loading} className="w-full">
           {loading ? 'Creando cuenta…' : 'Crear cuenta'}
-        </button>
+        </PremiumButton>
       </form>
     </AuthCard>
   );
