@@ -53,6 +53,7 @@ export default function WeeklyTrainingCards({
   const [selectedDay, setSelectedDay] = useState(0);
   const [workout, setWorkout] = useState<WorkoutSession | null>(null);
   const [workoutError, setWorkoutError] = useState("");
+  const [workoutNotice, setWorkoutNotice] = useState("");
   const [finishing, setFinishing] = useState(false);
   const [resetting, setResetting] = useState(false);
   const [activeBlockKey, setActiveBlockKey] = useState<string | null>(null);
@@ -78,6 +79,7 @@ export default function WeeklyTrainingCards({
     let active = true;
     setWorkout(null);
     setWorkoutError("");
+    setWorkoutNotice("");
     startWorkoutSession(
       session.day,
       localDate(),
@@ -141,6 +143,7 @@ export default function WeeklyTrainingCards({
   };
   const changeBlockStatus = async (key: string, status: WorkoutBlockStatus) => {
     setWorkoutError("");
+    setWorkoutNotice("");
     try {
       const currentWorkout = await ensureWorkout();
       const updated = await updateWorkoutBlock(currentWorkout.id, key, status);
@@ -175,6 +178,7 @@ export default function WeeklyTrainingCards({
     if (!workout || workout.status === "completed") return;
     setFinishing(true);
     setWorkoutError("");
+    setWorkoutNotice("");
     try {
       setWorkout(await finishWorkoutSession(workout.id));
     } catch (error) {
@@ -191,8 +195,14 @@ export default function WeeklyTrainingCards({
     if (!workout) return;
     setResetting(true);
     setWorkoutError("");
+    setWorkoutNotice("");
     try {
-      setWorkout(await resetWorkoutSession(workout.id));
+      const resetWorkout = await resetWorkoutSession(workout.id);
+      setWorkout(resetWorkout);
+      setActiveBlockKey(null);
+      setReplacementTarget(null);
+      setReplacementQuery("");
+      setWorkoutNotice("Día reiniciado correctamente. Todos los bloques están pendientes.");
     } catch (error) {
       setWorkoutError(
         error instanceof Error
@@ -454,11 +464,11 @@ export default function WeeklyTrainingCards({
           </div>
         )}
 
-        {(message || workoutError) && (
+        {(message || workoutError || workoutNotice) && (
           <p
-            className={`rounded-xl px-4 py-3 text-sm ${workoutError ? "bg-rose-50 text-rose-800" : "bg-slate-100 text-slate-700"}`}
+            className={`rounded-xl px-4 py-3 text-sm font-semibold ${workoutError ? "bg-rose-50 text-rose-800" : workoutNotice ? "bg-emerald-50 text-emerald-800" : "bg-slate-100 text-slate-700"}`}
           >
-            {workoutError || message}
+            {workoutError || workoutNotice || message}
           </p>
         )}
       </section>
