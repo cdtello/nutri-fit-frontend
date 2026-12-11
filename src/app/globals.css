@@ -85,6 +85,9 @@ button:active:not(:disabled), a:active { transform: translateY(1px); }
 .premium-shell [class~="bg-emerald-50"], .premium-shell [class~="bg-emerald-50/40"], .premium-shell [class~="bg-emerald-100"] { background-color: rgba(34, 197, 94, 0.08); }
 .premium-shell [class~="bg-blue-50"], .premium-shell [class~="bg-blue-100"] { background-color: rgba(59, 130, 246, 0.1); }
 .premium-shell [class~="bg-violet-100"] { background-color: rgba(96, 165, 250, 0.1); }
+.premium-shell [class~="bg-yellow-100"] { background-color: rgba(234, 179, 8, 0.12); }
+.premium-shell [class~="bg-orange-100"] { background-color: rgba(249, 115, 22, 0.12); }
+.premium-shell [class~="bg-rose-100"] { background-color: rgba(244, 63, 94, 0.12); }
 
 .premium-shell [class~="text-slate-950"], .premium-shell [class~="text-slate-900"], .premium-shell [class~="text-slate-800"] { color: var(--nf-text); }
 .premium-shell [class~="text-slate-700"], .premium-shell [class~="text-slate-600"], .premium-shell [class~="text-slate-500"] { color: var(--nf-text-muted); }
@@ -92,6 +95,9 @@ button:active:not(:disabled), a:active { transform: translateY(1px); }
 .premium-shell [class~="text-emerald-950"], .premium-shell [class~="text-emerald-900"], .premium-shell [class~="text-emerald-800"], .premium-shell [class~="text-emerald-700"] { color: #86efac; }
 .premium-shell [class~="text-amber-950"], .premium-shell [class~="text-amber-900"], .premium-shell [class~="text-amber-800"], .premium-shell [class~="text-amber-700"] { color: #fcd34d; }
 .premium-shell [class~="text-violet-900"] { color: #bfdbfe; }
+.premium-shell [class~="text-yellow-950"] { color: #fde68a; }
+.premium-shell [class~="text-orange-950"] { color: #fdba74; }
+.premium-shell [class~="text-rose-950"] { color: #fda4af; }
 
 .premium-shell [class~="border-slate-100"], .premium-shell [class~="border-slate-200"], .premium-shell [class~="border-slate-300"], .premium-shell [class~="divide-slate-200"] > :not(:last-child), .premium-shell [class~="divide-slate-100"] > :not(:last-child) { border-color: var(--nf-border); }
 .premium-shell [class~="border-amber-200"], .premium-shell [class~="border-amber-300"], .premium-shell [class~="border-amber-400"] { border-color: rgba(245, 158, 11, 0.35); }

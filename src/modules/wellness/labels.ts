@@ -22,6 +22,7 @@ export const equipmentLabels: Record<string, string> = {
   'stationary bike': 'Bicicleta',
   'elliptical machine': 'Elíptica',
   'stepmill machine': 'Escaladora',
+  'wheel roller': 'Rodillo abdominal',
 };
 
 export const bodyPartLabel = (key: string) => bodyPartLabels[key] ?? key;

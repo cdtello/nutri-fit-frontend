@@ -138,17 +138,18 @@ export default function WarmupCard({
 
   const title = mode === "warmup" ? "Calentamiento del día" : "Cardio del día";
   const actionName = mode === "warmup" ? "calentamiento" : "cardio";
+  const intensityText = intensityLabel(warmup.pace);
   const isDone = status === "done";
   const isCanceled = status === "canceled";
 
   return (
     <article
-      className={`overflow-hidden rounded-2xl border shadow-sm transition-colors ${mobileFocusMode ? "max-sm:min-h-[100dvh] max-sm:rounded-none max-sm:border-0 max-sm:ring-0" : ""} ${isDone ? "border-emerald-400 bg-emerald-50 ring-2 ring-emerald-200" : isCanceled ? "border-slate-300 bg-slate-100 opacity-80" : timerState === "running" ? "border-emerald-500 bg-emerald-50 ring-2 ring-emerald-200" : "border-amber-300 bg-amber-50/50"}`}
+      className={`min-w-0 overflow-hidden rounded-2xl border shadow-sm transition-colors ${mobileFocusMode ? "max-sm:min-h-[100dvh] max-sm:rounded-none max-sm:border-0 max-sm:ring-0" : ""} ${isDone ? "border-emerald-400 bg-emerald-50 ring-2 ring-emerald-200" : isCanceled ? "border-slate-300 bg-slate-100 opacity-80" : timerState === "running" ? "border-emerald-500 bg-emerald-50 ring-2 ring-emerald-200" : "border-amber-300 bg-amber-50/50"}`}
     >
       <header
-        className={`flex flex-wrap items-center justify-between gap-3 border-b px-5 py-4 ${isDone ? "border-emerald-200 bg-emerald-100" : isCanceled ? "border-slate-300 bg-slate-200" : "border-amber-200 bg-amber-100"}`}
+        className={`flex flex-col items-stretch gap-3 border-b px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5 ${isDone ? "border-emerald-200 bg-emerald-100" : isCanceled ? "border-slate-300 bg-slate-200" : "border-amber-200 bg-amber-100"}`}
       >
-        <div>
+        <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="font-bold text-slate-950">{title}</h3>
             <span className="rounded-full bg-white px-3 py-1 text-xs font-bold text-amber-900 ring-1 ring-amber-200">
@@ -175,7 +176,7 @@ export default function WarmupCard({
               () => undefined,
             )
           }
-          className="rounded-lg border border-amber-300 bg-white px-3 py-2 text-sm font-semibold text-amber-950 disabled:opacity-60"
+          className="w-full min-w-0 rounded-lg border border-amber-300 bg-white px-3 py-2.5 text-sm font-semibold text-amber-950 disabled:opacity-60 sm:w-auto sm:max-w-64"
         >
           {options.map((option) => (
             <option key={option.id} value={option.id}>
@@ -203,10 +204,10 @@ export default function WarmupCard({
                 ? "Calentando"
                 : "Cardio en curso"}
           </p>
-          <h4 className="mt-2 text-xl font-black text-slate-950">
+          <h4 className="mt-2 text-xl font-black text-white">
             {machineName}
           </h4>
-          <p className="mt-3 text-6xl font-black tabular-nums text-slate-950">
+          <p className="mt-3 text-6xl font-black tabular-nums text-white">
             {formatTime(remainingSeconds)}
           </p>
           {mode === "cardio" && currentInterval ? (
@@ -224,7 +225,7 @@ export default function WarmupCard({
               </p>
             </div>
           ) : (
-            <p className="mt-3 text-sm font-bold text-slate-600">
+            <p className="mt-3 text-sm font-bold text-slate-300">
               Ritmo {warmup.pace}
             </p>
           )}
@@ -287,11 +288,11 @@ export default function WarmupCard({
           exercise={{
             name: `${mode === "warmup" ? "Calentamiento" : "Cardio"} en ${machineName}`,
             gifUrl: selected?.gifUrl ?? "",
-            reps: `${warmup.minutes} minutos a intensidad ${warmup.pace}`,
+            reps: `${warmup.minutes} minutos a intensidad ${intensityText}`,
           }}
         >
           {mode === "cardio" && onCardioSettings && (
-            <div className="mt-4 grid gap-3 rounded-xl bg-blue-50 p-4 ring-1 ring-blue-200 sm:grid-cols-2">
+            <div className="mt-4 grid min-w-0 gap-3 rounded-xl bg-blue-50 p-3 ring-1 ring-blue-200 sm:grid-cols-2 sm:p-4">
               <label className="text-xs font-bold text-blue-950">
                 Modalidad
                 <select
@@ -367,7 +368,7 @@ export default function WarmupCard({
                       {cardioPresentation.hitDurations.map((duration) => <option key={duration} value={duration}>{duration} minutos</option>)}
                     </select>
                   </label>
-                  <div className="grid grid-cols-5 gap-1">
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-5 sm:gap-1">
                     {cardioPresentation.efforts.map((item) => (
                       <div
                         key={item.label}
@@ -387,8 +388,8 @@ export default function WarmupCard({
               </p>
             </div>
           )}
-          <div className="mt-4 rounded-xl bg-white/70 p-4 ring-1 ring-amber-200">
-            <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="mt-4 rounded-xl border border-amber-400/20 bg-[#0b121e] p-4 shadow-inner">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <p className="text-xs font-bold uppercase tracking-wide text-amber-800">
                   {timerState === "complete"
@@ -405,7 +406,7 @@ export default function WarmupCard({
                   {formatTime(remainingSeconds)}
                 </p>
               </div>
-              <div className="flex flex-wrap gap-2">
+              <div className="grid w-full grid-cols-1 gap-2 sm:flex sm:w-auto sm:flex-wrap">
                 {status === "pending" && timerState === "idle" && (
                   <button
                     type="button"
@@ -477,15 +478,15 @@ export default function WarmupCard({
               <div
                 className={`mt-4 rounded-xl p-4 ${effortTone(currentInterval.color, true)}`}
               >
-                <div className="flex items-center gap-3">
+                <div className="flex min-w-0 items-start gap-3 sm:items-center">
                   <span className="text-4xl" aria-hidden="true">
                     {currentInterval.face ?? "🏃"}
                   </span>
-                  <div>
+                  <div className="min-w-0">
                     <p className="text-xs font-bold uppercase tracking-wide">
                       Minuto {currentInterval.minute} · {currentInterval.label}
                     </p>
-                    <p className="mt-1 text-2xl font-black">
+                    <p className="mt-1 break-words text-xl font-black sm:text-2xl">
                       Objetivo: {currentInterval.target}
                     </p>
                   </div>
@@ -498,11 +499,11 @@ export default function WarmupCard({
               <p className="text-sm font-black text-slate-900">
                 Guía minuto a minuto
               </p>
-              <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
+              <div className="mt-2 flex snap-x gap-2 overflow-x-auto pb-2 sm:grid sm:grid-cols-3 sm:overflow-visible sm:pb-0 lg:grid-cols-5">
                 {warmup.intervals.map((interval) => (
                   <div
                     key={interval.minute}
-                    className={`rounded-lg p-2 text-xs ring-1 ${currentInterval?.minute === interval.minute && timerState !== "idle" ? "scale-105 shadow-md ring-2 ring-slate-900" : ""} ${effortTone(interval.color)}`}
+                    className={`min-w-28 snap-start rounded-lg p-2 text-xs ring-1 sm:min-w-0 ${currentInterval?.minute === interval.minute && timerState !== "idle" ? "scale-105 shadow-md ring-2 ring-slate-900" : ""} ${effortTone(interval.color)}`}
                   >
                     <span className="mr-1 text-base">{interval.face}</span>
                     <strong>Min {interval.minute}</strong>
@@ -549,4 +550,15 @@ function formatTime(seconds: number) {
   const minutes = Math.floor(seconds / 60);
   const remainder = seconds % 60;
   return `${String(minutes).padStart(2, "0")}:${String(remainder).padStart(2, "0")}`;
+}
+
+function intensityLabel(pace: string) {
+  const labels: Record<string, string> = {
+    suave: "suave",
+    moderado: "moderada",
+    moderada: "moderada",
+    intenso: "intensa",
+    intensa: "intensa",
+  };
+  return labels[pace.toLocaleLowerCase("es")] ?? pace;
 }

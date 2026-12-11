@@ -235,18 +235,18 @@ export default function WeeklyTrainingCards({
 
       <section aria-labelledby="weekly-training-title" className="space-y-5">
         <header className="flex flex-wrap items-end justify-between gap-3 border-b border-slate-200 pb-4">
-          <div>
+          <div className="min-w-0 flex-1">
             <p className="text-sm font-semibold text-blue-700">
               Día {session.day} de {sessions.length}
             </p>
-            <div className="mt-1 flex flex-wrap items-center gap-3">
+            <div className="mt-1 flex flex-col items-start gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
               <h2
                 id="weekly-training-title"
                 className="text-2xl font-bold tracking-tight text-slate-950"
               >
                 {session.title}
               </h2>
-              <span className="rounded-full bg-violet-100 px-3 py-1.5 text-sm font-black text-violet-900">
+              <span className="max-w-full rounded-xl bg-violet-100 px-3 py-1.5 text-sm font-black leading-snug text-violet-900 sm:rounded-full">
                 Total del día · ≈ {session.estimatedCalories.min}–
                 {session.estimatedCalories.max} kcal
               </span>
@@ -265,8 +265,8 @@ export default function WeeklyTrainingCards({
         </header>
 
         <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div>
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="min-w-0">
               <p className="text-sm font-bold text-slate-950">
                 Progreso del día
               </p>
@@ -281,7 +281,7 @@ export default function WeeklyTrainingCards({
                   : "Borrador en curso: se guarda como finalizado al llegar al 100% o al terminarlo manualmente."}
               </p>
             </div>
-            <div className="flex items-center gap-3">
+            <div className="flex w-full items-center justify-between gap-3 sm:w-auto sm:justify-start">
               <button
                 type="button"
                 disabled={!workout || resetting || finishing}

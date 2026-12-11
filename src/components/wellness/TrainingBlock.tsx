@@ -239,7 +239,7 @@ export default function TrainingBlock({
       <header
         className={`flex flex-wrap items-center justify-between gap-3 border-b px-4 py-4 sm:px-5 ${status === "done" ? "border-emerald-200 bg-emerald-100" : status === "canceled" ? "border-slate-300 bg-slate-200" : phase === "exercise" ? "border-emerald-200 bg-emerald-100" : "border-amber-200 bg-amber-100"}`}
       >
-        <div>
+        <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="font-bold text-slate-950">{title}</h3>
             {block.estimatedCalories ? (
@@ -277,7 +277,7 @@ export default function TrainingBlock({
             </p>
           ) : null}
         </div>
-        <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
+        <div className="grid w-full grid-cols-2 gap-2 text-xs font-semibold sm:flex sm:w-auto sm:flex-wrap sm:items-center">
           <span className="rounded-full bg-white px-3 py-1.5 text-slate-800 ring-1 ring-slate-200">
             {rounds} {rounds === 1 ? "serie" : "series"}
           </span>
@@ -290,7 +290,7 @@ export default function TrainingBlock({
             <button
               type="button"
               onClick={start}
-              className="rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-black text-white hover:bg-emerald-700"
+              className="col-span-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-black text-white hover:bg-emerald-700 sm:col-span-1"
             >
               ▶ Iniciar bloque
             </button>
@@ -299,7 +299,7 @@ export default function TrainingBlock({
             <button
               type="button"
               onClick={() => void cancelBlock()}
-              className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-700"
+              className="col-span-2 rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-xs font-bold text-slate-700 sm:col-span-1"
             >
               Cancelar bloque
             </button>

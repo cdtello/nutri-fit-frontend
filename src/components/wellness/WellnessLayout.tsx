@@ -3,16 +3,16 @@ import type { ReactNode } from "react";
 
 export default function WellnessLayout({ title, subtitle, children }: { title: string; subtitle: string; icon: string; children: ReactNode }) {
   return (
-    <div className="premium-shell px-4 py-8 sm:px-6 sm:py-12">
+    <div className="premium-shell overflow-x-hidden px-3 py-6 sm:px-6 sm:py-12">
       <div className="mx-auto max-w-6xl">
         <Link href="/dashboard" className="mb-6 inline-flex items-center gap-2 text-sm font-bold text-slate-400 hover:text-blue-300">
           <ArrowLeftIcon /> Dashboard
         </Link>
-        <div className="premium-panel relative mb-8 overflow-hidden rounded-[2rem] p-6 sm:p-8">
+        <div className="premium-panel relative mb-6 overflow-hidden rounded-3xl p-5 sm:mb-8 sm:rounded-[2rem] sm:p-8">
           <div className="absolute -right-16 -top-24 size-64 rounded-full bg-blue-500/10 blur-3xl" />
-          <div className="relative flex items-center gap-4 sm:gap-5">
-            <span className="grid size-12 shrink-0 place-items-center rounded-2xl border border-blue-400/20 bg-blue-500/10 text-blue-300 shadow-[0_0_32px_rgba(59,130,246,0.12)] sm:size-14"><PulseIcon /></span>
-            <div>
+          <div className="relative flex items-start gap-3 sm:items-center sm:gap-5">
+            <span className="grid size-11 shrink-0 place-items-center rounded-2xl border border-blue-400/20 bg-blue-500/10 text-blue-300 shadow-[0_0_32px_rgba(59,130,246,0.12)] sm:size-14"><PulseIcon /></span>
+            <div className="min-w-0">
               <p className="premium-eyebrow">NutriFit performance</p>
               <h1 className="mt-2 text-2xl font-black tracking-[-0.03em] text-white sm:text-4xl">{title}</h1>
               <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-400 sm:text-base">{subtitle}</p>
