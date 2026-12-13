@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import type {
+  AchievementSummary,
   CardioHitLevel,
   ExerciseItem,
   TrainingPlan,
@@ -8,6 +9,7 @@ import type {
 } from "../../modules/wellness/types";
 import {
   finishWorkoutSession,
+  getAchievementSummary,
   resetWorkoutSession,
   startWorkoutSession,
   updateWorkoutBlock,
@@ -56,6 +58,8 @@ export default function WeeklyTrainingCards({
   const [workout, setWorkout] = useState<WorkoutSession | null>(null);
   const [workoutError, setWorkoutError] = useState("");
   const [workoutNotice, setWorkoutNotice] = useState("");
+  const [achievementSummary, setAchievementSummary] =
+    useState<AchievementSummary | null>(null);
   const [finishing, setFinishing] = useState(false);
   const [resetting, setResetting] = useState(false);
   const [activeBlockKey, setActiveBlockKey] = useState<string | null>(null);
@@ -106,6 +110,24 @@ export default function WeeklyTrainingCards({
   useEffect(() => {
     setActiveBlockKey(null);
   }, [dayIndex]);
+
+  useEffect(() => {
+    if (workout?.status !== "completed") {
+      setAchievementSummary(null);
+      return;
+    }
+    let active = true;
+    getAchievementSummary()
+      .then((summary) => {
+        if (active) setAchievementSummary(summary);
+      })
+      .catch(() => {
+        if (active) setAchievementSummary(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [workout?.id, workout?.status, workout?.progressPercentage]);
 
   if (!session) return null;
 
@@ -304,9 +326,16 @@ export default function WeeklyTrainingCards({
             />
           </div>
           {workout?.status === "completed" && (
-            <p className="mt-3 rounded-xl bg-emerald-50 px-3 py-2 text-sm font-bold text-emerald-800">
-              <span className="inline-flex items-center gap-2"><PremiumIcon name="check" /> Entrenamiento guardado como terminado.</span>
-            </p>
+            <div className="mt-3 rounded-xl bg-emerald-50 px-3 py-3 text-emerald-800">
+              <p className="inline-flex items-center gap-2 text-sm font-bold"><PremiumIcon name="check" /> Entrenamiento guardado como terminado.</p>
+              {achievementSummary && (
+                <div className="mt-3 grid grid-cols-3 gap-2 border-t border-emerald-300/30 pt-3 text-center">
+                  <WorkoutAchievement icon="calendar" label="Días" value={achievementSummary.daysTrained} />
+                  <WorkoutAchievement icon="flame" label="Racha" value={achievementSummary.currentStreak} />
+                  <WorkoutAchievement icon="trophy" label="Récord" value={achievementSummary.bestStreak} />
+                </div>
+              )}
+            </div>
           )}
         </div>
 
@@ -519,4 +548,8 @@ function localDate() {
   const month = String(date.getMonth() + 1).padStart(2, "0");
   const day = String(date.getDate()).padStart(2, "0");
   return `${year}-${month}-${day}`;
+}
+
+function WorkoutAchievement({ icon, label, value }: { icon: 'calendar' | 'flame' | 'trophy'; label: string; value: number }) {
+  return <div className="min-w-0 rounded-lg bg-white/50 px-2 py-2"><span className="mx-auto flex w-fit items-center gap-1 text-xs font-bold"><PremiumIcon name={icon} className="size-3.5" /> {label}</span><p className="mt-0.5 text-xl font-black tabular-nums">{value}</p></div>;
 }

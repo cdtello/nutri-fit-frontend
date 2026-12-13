@@ -164,9 +164,11 @@ La imagen puede renderizarse inicialmente en el cliente a partir del contrato de
 
 **Entrega A — Fundamento de logros**
 
-- Definir la regla backend de días entrenados, racha actual y mejor racha.
-- Crear contratos, pruebas de continuidad, descansos programados y sesiones parciales.
-- Exponer el resumen en progreso y en el cierre del entrenamiento.
+Estado: **implementada el 13 de diciembre de 2026**.
+
+- [x] Definir la regla backend de días entrenados, racha actual y mejor racha.
+- [x] Crear contratos, pruebas de continuidad, descansos programados y sesiones parciales.
+- [x] Exponer el resumen en progreso y en el cierre del entrenamiento.
 
 **Entrega B — Generador social MVP**
 

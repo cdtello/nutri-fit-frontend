@@ -146,6 +146,25 @@ export interface WorkoutSession {
   completedAt?: string;
 }
 
+export interface AchievementSummary {
+  asOfDate: string;
+  generatedAt: string;
+  daysTrained: number;
+  currentStreak: number;
+  bestStreak: number;
+  lastEligibleSession: {
+    id: number;
+    workoutDate: string;
+    planDay: number;
+    progressPercentage: number;
+  } | null;
+  policy: {
+    minimumCompletionPercentage: number;
+    scheduledDaysPerWeek: number;
+    allowedRestDays: number;
+  };
+}
+
 export interface FoodCatalogItem {
   id: string; name: string; category: string; icon: string; preparation: string;
   entryMode: 'grams' | 'units'; unitLabel: string; unitWeightGrams?: number;

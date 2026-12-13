@@ -1,5 +1,5 @@
 import { request } from '../../lib/api-client';
-import type { CardioHitLevel, ExerciseItem, FoodCatalogItem, MealPayload, MealPlanRequest, NutritionMeal, NutritionMealPlan, NutritionPlan, NutritionPlanRequest, ProgressEntry, ProgressRequest, StrengthProgressEntry, TrainingPlan, WorkoutBlockStatus, WorkoutSession } from './types';
+import type { AchievementSummary, CardioHitLevel, ExerciseItem, FoodCatalogItem, MealPayload, MealPlanRequest, NutritionMeal, NutritionMealPlan, NutritionPlan, NutritionPlanRequest, ProgressEntry, ProgressRequest, StrengthProgressEntry, TrainingPlan, WorkoutBlockStatus, WorkoutSession } from './types';
 
 export const getNutritionPlan = (params: NutritionPlanRequest = {}) => {
   const query = new URLSearchParams();
@@ -26,6 +26,7 @@ export const saveExerciseMax = (exerciseId: string, maxWeightKg: number) =>
     body: JSON.stringify({ maxWeightKg }),
   });
 export const getStrengthProgress = () => request<StrengthProgressEntry[]>('/api/wellness/strength-progress');
+export const getAchievementSummary = () => request<AchievementSummary>('/api/wellness/achievements/summary');
 export const startWorkoutSession = (day: number, date: string, blockKeys: string[]) => request<WorkoutSession>('/api/wellness/workout-sessions', { method: 'POST', body: JSON.stringify({ day, date, blockKeys }) });
 export const updateWorkoutBlock = (sessionId: number, blockKey: string, status: WorkoutBlockStatus) => request<WorkoutSession>(`/api/wellness/workout-sessions/${sessionId}/blocks/${encodeURIComponent(blockKey)}`, { method: 'PUT', body: JSON.stringify({ status }) });
 export const finishWorkoutSession = (sessionId: number) => request<WorkoutSession>(`/api/wellness/workout-sessions/${sessionId}/finish`, { method: 'POST' });
