@@ -33,6 +33,7 @@ export interface NutritionPlan {
     exerciseMinutes: number[];
     exerciseDays: number[];
     sexes: Array<{ value: BasalSex; label: string }>;
+    mealFormats: Array<{ value: MealPlanFormat; label: string }>;
   };
   explanations: { basal: string; baseDaily: string; exercise: string; target: string };
   guidance: string[];
@@ -89,7 +90,7 @@ export interface TrainingPlan {
     intensity: string;
     estimatedCalories: { min: number; max: number };
     strengthEstimatedCalories?: { min: number; max: number };
-    exercises: Array<{ key?: string; id: string; name: string; bodyPart: string; target: string; equipment: string; prescription: string; sets?: number; repetitions?: string; restSeconds?: number; technique?: string; instructions: string[]; imageUrl: string; gifUrl: string; loadMode?: 'progressive' | 'constant' | 'bodyweight' | 'fixed'; loadInstruction?: string; supportsWeight?: boolean; maxWeightKg?: number; suggestedWeightsKg?: number[] }>;
+    exercises: Array<{ key?: string; id: string; name: string; bodyPart: string; bodyPartLabel: string; target: string; equipment: string; equipmentLabel: string; prescription: string; sets?: number; repetitions?: string; restSeconds?: number; technique?: string; instructions: string[]; imageUrl: string; gifUrl: string; loadMode?: 'progressive' | 'constant' | 'bodyweight' | 'fixed'; loadInstruction?: string; supportsWeight?: boolean; maxWeightKg?: number; suggestedWeightsKg?: number[] }>;
   }>;
   notes: string[];
 }

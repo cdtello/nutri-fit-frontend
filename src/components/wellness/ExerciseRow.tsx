@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { equipmentLabel } from '../../modules/wellness/labels';
+import Image from 'next/image';
 import type { ExerciseItem } from '../../modules/wellness/types';
 import MaxWeightControl from './MaxWeightControl';
 
@@ -16,7 +16,7 @@ export default function ExerciseRow({ exercise, blockPosition, onRemove, onRepla
       <th scope="row" className="min-w-44 px-4 py-3 font-semibold">
         {blockPosition && <span className="mr-2 rounded bg-blue-700 px-2 py-0.5 text-xs text-white">{blockPosition}</span>}
         {exercise.name}
-        <p className="mt-1 text-xs font-normal text-slate-500">{equipmentLabel(exercise.equipment)}</p>
+        <p className="mt-1 text-xs font-normal text-slate-500">{exercise.equipmentLabel}</p>
       </th>
       <td className="px-4 py-3 tabular-nums">{exercise.sets ?? '—'}</td>
       <td className="px-4 py-3 tabular-nums">{exercise.repetitions ?? exercise.prescription ?? 'Por definir'}</td>
@@ -31,7 +31,7 @@ export default function ExerciseRow({ exercise, blockPosition, onRemove, onRepla
         </button>
         {showGif && (
           <div className="mt-2 w-40">
-            <img src={exercise.gifUrl} alt={`Demostración de ${exercise.name}`} className="w-full rounded-lg bg-white" />
+            <Image src={exercise.gifUrl} alt={`Demostración de ${exercise.name}`} width={160} height={160} unoptimized className="w-full rounded-lg bg-white" />
             {exercise.instructions.length > 0 && <details className="mt-2"><summary className="cursor-pointer font-semibold">Técnica</summary><ol className="mt-2 list-decimal space-y-1 pl-5">{exercise.instructions.map((step, index) => <li key={index}>{step}</li>)}</ol></details>}
           </div>
         )}

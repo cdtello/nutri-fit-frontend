@@ -8,7 +8,6 @@ import Metric from '../../components/wellness/Metric';
 import WeeklyTrainingCards from '../../components/wellness/WeeklyTrainingCards';
 import WellnessLayout, { ErrorPanel, LoadingPanel } from '../../components/wellness/WellnessLayout';
 import { PremiumButton, PremiumCard } from '../../components/ui';
-import { bodyPartLabel, equipmentLabel } from '../../modules/wellness/labels';
 import { getExerciseCatalog, getTrainingPlan, saveExerciseMax, saveTrainingPlan, updateCardioPreferences, updateTrainingExercise } from '../../modules/wellness/wellnessService';
 import type { CardioHitLevel, ExerciseItem, TrainingPlan } from '../../modules/wellness/types';
 
@@ -18,7 +17,7 @@ export default function TrainingPage() {
   const [picker, setPicker] = useState<{ day: number; replaceIndex?: number } | null>(null), [query, setQuery] = useState('');
   useEffect(() => { Promise.all([getTrainingPlan(), getExerciseCatalog()]).then(([training, exercises]) => { setPlan(training); setCatalog(exercises); }).catch((reason) => setError(reason instanceof Error ? reason.message : 'No fue posible cargar la rutina')); }, []);
   const weeklyMin = plan?.sessions.reduce((sum, session) => sum + session.estimatedCalories.min, 0) ?? 0, weeklyMax = plan?.sessions.reduce((sum, session) => sum + session.estimatedCalories.max, 0) ?? 0;
-  const filtered = useMemo(() => { const value = query.toLowerCase().trim(); return catalog.filter((item) => !value || `${item.name} ${bodyPartLabel(item.bodyPart)} ${equipmentLabel(item.equipment)}`.toLowerCase().includes(value)).slice(0, 60); }, [catalog, query]);
+  const filtered = useMemo(() => { const value = query.toLowerCase().trim(); return catalog.filter((item) => !value || `${item.name} ${item.bodyPartLabel} ${item.equipmentLabel}`.toLowerCase().includes(value)).slice(0, 60); }, [catalog, query]);
   const updateExercises = (day: number, updater: (items: ExerciseItem[]) => ExerciseItem[]) => setPlan((current) => current ? { ...current, sessions: current.sessions.map((session) => session.day === day ? { ...session, exercises: updater(session.exercises) } : session) } : current);
   const chooseExercise = (exercise: ExerciseItem) => { if (!picker) return; updateExercises(picker.day, (items) => picker.replaceIndex === undefined ? [...items, exercise] : items.map((item, index) => index === picker.replaceIndex ? exercise : item)); setPicker(null); setQuery(''); setMessage('Tienes cambios sin guardar.'); };
   const persist = async () => { if (!plan) return; setSaving(true); setMessage(''); try { setPlan(await saveTrainingPlan(plan.sessions.map((session) => session.exercises.map((exercise) => exercise.id)), plan.cardioMachine)); setMessage('Rutina guardada correctamente.'); } catch (reason) { setMessage(reason instanceof Error ? reason.message : 'No fue posible guardar.'); } finally { setSaving(false); } };
@@ -39,7 +38,7 @@ export default function TrainingPage() {
     }
   };
 
-  if (plan?.type === 'mixed' && plan.sessions.length >= 6) {
+  if (plan?.type === 'mixed' && plan.sessions.some((session) => session.blocks?.length)) {
     return <WellnessLayout icon="dumbbell" title="Mi entrenamiento" subtitle="Tu rutina semanal por bloques.">
       <WeeklyTrainingCards plan={plan} catalog={catalog} busy={saving} message={message} onSaveMax={updateMax} onReplaceExercise={replaceInteractiveExercise} onChangeLoadMode={changeInteractiveLoad} onChangeCardioSettings={changeInteractiveCardio} />
     </WellnessLayout>;

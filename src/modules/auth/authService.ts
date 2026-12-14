@@ -1,5 +1,11 @@
 import { request } from '../../lib/api-client';
-import type { AuthUser, LoginRequest, ProfileRequest, RegisterRequest } from './types';
+import type {
+  AuthUser,
+  LoginRequest,
+  ProfileOptions,
+  ProfileRequest,
+  RegisterRequest,
+} from './types';
 
 export const register = (payload: RegisterRequest) =>
   request<AuthUser>('/api/auth/register', {
@@ -17,6 +23,9 @@ export const logout = () =>
   request<{ success: boolean }>('/api/auth/logout', { method: 'POST' });
 
 export const getCurrentUser = () => request<AuthUser>('/api/auth/me');
+
+export const getProfileOptions = () =>
+  request<ProfileOptions>('/api/auth/profile-options');
 
 export const updateProfile = (payload: ProfileRequest) =>
   request<AuthUser>('/api/auth/me', {

@@ -3,17 +3,10 @@
 import { FormEvent, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { getCurrentUser, updateProfile } from '../../modules/auth/authService';
-import type { AuthUser, ProfileRequest } from '../../modules/auth/types';
+import { getCurrentUser, getProfileOptions, updateProfile } from '../../modules/auth/authService';
+import type { AuthUser, ProfileOption, ProfileOptions, ProfileRequest } from '../../modules/auth/types';
 import { PremiumBadge, PremiumButton, PremiumCard, PremiumIcon, PremiumNotice } from '../../components/ui';
 import type { PremiumIconName } from '../../components/ui';
-
-const goals: Record<string, string> = {
-  lose_weight: 'Bajar grasa',
-  gain_muscle: 'Ganar músculo',
-  maintain: 'Mantener mi peso',
-  wellness: 'Mejorar mi bienestar',
-};
 
 export default function DashboardPage() {
   const router = useRouter();
@@ -22,11 +15,13 @@ export default function DashboardPage() {
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState('');
   const [form, setForm] = useState<ProfileRequest>({});
+  const [profileOptions, setProfileOptions] = useState<ProfileOptions | null>(null);
 
   useEffect(() => {
-    getCurrentUser()
-      .then((current) => {
+    Promise.all([getCurrentUser(), getProfileOptions()])
+      .then(([current, options]) => {
         setUser(current);
+        setProfileOptions(options);
         setForm({
           name: current.name,
           phone: current.phone ?? '',
@@ -87,8 +82,8 @@ export default function DashboardPage() {
               <Input label="Edad" type="number" value={form.age} onChange={(value) => setForm({ ...form, age: Number(value) })} />
               <Input label="Estatura (cm)" type="number" value={form.heightCm} onChange={(value) => setForm({ ...form, heightCm: Number(value) })} />
               <Input label="Peso actual (kg)" type="number" value={form.weightKg} onChange={(value) => setForm({ ...form, weightKg: Number(value) })} />
-              <Select label="Objetivo principal" value={form.fitnessGoal} onChange={(fitnessGoal) => setForm({ ...form, fitnessGoal })} options={goals} />
-              <Select label="Nivel de actividad" value={form.activityLevel} onChange={(activityLevel) => setForm({ ...form, activityLevel })} options={{ sedentary: 'Sedentario', light: 'Ligero', moderate: 'Moderado', active: 'Activo', very_active: 'Muy activo' }} />
+              <Select label="Objetivo principal" value={form.fitnessGoal} onChange={(fitnessGoal) => setForm({ ...form, fitnessGoal })} options={profileOptions?.fitnessGoals ?? []} />
+              <Select label="Nivel de actividad" value={form.activityLevel} onChange={(activityLevel) => setForm({ ...form, activityLevel })} options={profileOptions?.activityLevels ?? []} />
             </div>
             {message && <PremiumNotice tone="info" className="mt-5">{message}</PremiumNotice>}
             <PremiumButton disabled={saving} icon="save" className="mt-6 w-full sm:w-auto">{saving ? 'Guardando…' : 'Guardar mi perfil'}</PremiumButton>
@@ -110,8 +105,8 @@ function Input({ label, value, onChange, type = 'text' }: { label: string; value
   return <label className="text-sm font-medium text-slate-700">{label}<input type={type} value={value ?? ''} onChange={(event) => onChange(event.target.value)} className="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100" /></label>;
 }
 
-function Select({ label, value, onChange, options }: { label: string; value?: string; onChange: (value: string) => void; options: Record<string, string> }) {
-  return <label className="text-sm font-medium text-slate-700">{label}<select value={value ?? ''} onChange={(event) => onChange(event.target.value)} className="mt-2 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-900"><option value="">Selecciona una opción</option>{Object.entries(options).map(([key, text]) => <option key={key} value={key}>{text}</option>)}</select></label>;
+function Select({ label, value, onChange, options }: { label: string; value?: string; onChange: (value: string) => void; options: ProfileOption[] }) {
+  return <label className="text-sm font-medium text-slate-700">{label}<select value={value ?? ''} onChange={(event) => onChange(event.target.value)} className="mt-2 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-900"><option value="">Selecciona una opción</option>{options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>;
 }
 
 function Card({ href, icon, title, text }: { href: string; icon: PremiumIconName; title: string; text: string }) {

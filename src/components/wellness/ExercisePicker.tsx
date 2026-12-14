@@ -1,4 +1,4 @@
-import { bodyPartLabel, equipmentLabel } from '../../modules/wellness/labels';
+import Image from 'next/image';
 import type { ExerciseItem } from '../../modules/wellness/types';
 
 export default function ExercisePicker({ exercises, query, setQuery, onChoose, onClose }: {
@@ -24,10 +24,10 @@ export default function ExercisePicker({ exercises, query, setQuery, onChoose, o
         <div className="grid max-h-[62vh] gap-3 overflow-y-auto p-5 sm:grid-cols-2">
           {exercises.map((exercise) => (
             <button key={exercise.id} onClick={() => onChoose(exercise)} className="flex items-center gap-3 rounded-2xl border p-3 text-left hover:border-blue-400 hover:bg-blue-50">
-              <img src={exercise.imageUrl} alt="" className="h-20 w-20 rounded-xl object-contain" />
+              <Image src={exercise.imageUrl} alt="" width={80} height={80} unoptimized className="h-20 w-20 rounded-xl object-contain" />
               <div>
                 <p className="font-bold capitalize text-slate-900">{exercise.name}</p>
-                <p className="mt-1 text-xs text-slate-600">{bodyPartLabel(exercise.bodyPart)} · {equipmentLabel(exercise.equipment)}</p>
+                <p className="mt-1 text-xs text-slate-600">{exercise.bodyPartLabel} · {exercise.equipmentLabel}</p>
               </div>
             </button>
           ))}

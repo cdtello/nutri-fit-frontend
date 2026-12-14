@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import Image from 'next/image';
 
 export type ExerciseDemo = {
   name: string;
@@ -18,10 +19,12 @@ export default function ExerciseDemoCard({ exercise, position, eager = false, ch
       <div className={`relative aspect-square w-full shrink-0 overflow-hidden rounded-2xl border border-white/10 bg-[#0b121e] shadow-[0_18px_45px_rgba(0,0,0,0.25)] ${position ? 'mx-auto max-w-72' : 'mx-auto max-w-60 sm:mx-0 sm:max-w-52'}`}>
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(59,130,246,0.08),transparent_68%)]" />
         <div className="absolute inset-3">
-          <img
+          <Image
             src={exercise.gifUrl}
             alt={`Demostración de ${exercise.name}`}
-            loading={eager ? 'eager' : 'lazy'}
+            fill
+            unoptimized
+            priority={eager}
             className="absolute inset-0 block h-full w-full rounded-xl bg-white object-contain object-center mix-blend-lighten"
           />
         </div>

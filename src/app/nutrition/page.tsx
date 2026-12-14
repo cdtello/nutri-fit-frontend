@@ -111,7 +111,7 @@ export default function NutritionPage() {
             </div>
           </section>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5"><Metric label="Meta seleccionada" value={`${plan.selectedTarget.calories} kcal`} color="blue" /><Metric label="Proteína" value={`${plan.targetMacros.protein} g`} color="emerald" /><Metric label="Carbohidratos" value={`${plan.targetMacros.carbs} g`} color="amber" /><Metric label="Grasas" value={`${plan.targetMacros.fat} g`} color="rose" /><Metric label="Agua" value={`${plan.waterLiters} L`} color="cyan" /></div>
-          <NutritionMealBuilder targets={plan.targetMacros} sex={sex} deficit={deficit} />
+          <NutritionMealBuilder targets={plan.targetMacros} sex={sex} deficit={deficit} formats={plan.options.mealFormats} />
           <section className="premium-panel rounded-2xl p-6 text-white"><h2 className="text-xl font-bold">Recomendaciones</h2><ul className="mt-3 space-y-2 text-slate-200">{plan.guidance.map((item) => <li key={item} className="flex items-start gap-2"><PremiumIcon name="check" className="mt-0.5 size-4 shrink-0 text-emerald-400" /><span>{item}</span></li>)}</ul></section>
         </div>
       )}

@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useState } from "react";
 import type {
   CardioHitLevel,
@@ -193,9 +194,11 @@ export default function WarmupCard({
           aria-live="polite"
         >
           <div className="relative aspect-square w-full max-w-56 overflow-hidden rounded-3xl border border-white/10 bg-white p-4 shadow-[0_24px_60px_rgba(0,0,0,0.35)]">
-            <img
+            <Image
               src={selected?.gifUrl ?? ""}
               alt={`${title} en ${machineName}`}
+              fill
+              unoptimized
               className="h-full w-full object-contain"
             />
           </div>
@@ -292,6 +295,7 @@ export default function WarmupCard({
             gifUrl: selected?.gifUrl ?? "",
             reps: `${warmup.minutes} minutos a intensidad ${intensityText}`,
           }}
+          eager={mode === "warmup"}
         >
           {mode === "cardio" && onCardioSettings && (
             <div className="mt-4 grid min-w-0 gap-3 rounded-xl bg-blue-50 p-3 ring-1 ring-blue-200 sm:grid-cols-2 sm:p-4">

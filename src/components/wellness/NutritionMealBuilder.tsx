@@ -8,13 +8,13 @@ import type { BasalSex, FoodCatalogItem, MacroTotals, MealPlanFormat, NutritionM
 type MealFoodPayload = { foodId: string; amount: number };
 type EditableMeal = { server: NutritionMeal; name: string; foods: MealFoodPayload[]; dirty: boolean };
 
-export default function NutritionMealBuilder({ targets, sex, deficit }: { targets: MacroTotals; sex: BasalSex; deficit: number }) {
+export default function NutritionMealBuilder({ targets, sex, deficit, formats }: { targets: MacroTotals; sex: BasalSex; deficit: number; formats: Array<{ value: MealPlanFormat; label: string }> }) {
   const [catalog, setCatalog] = useState<FoodCatalogItem[]>([]);
   const [plan, setPlan] = useState<NutritionMealPlan>({ meals: [], totals: { calories: 0, protein: 0, carbs: 0, fat: 0 } });
   const [meals, setMeals] = useState<EditableMeal[]>([]);
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
-  const [mealFormat, setMealFormat] = useState<MealPlanFormat>('three');
+  const [mealFormat, setMealFormat] = useState<MealPlanFormat>(formats[0].value);
 
   const applyPlan = (next: NutritionMealPlan) => {
     setPlan(next);
@@ -83,7 +83,7 @@ export default function NutritionMealBuilder({ targets, sex, deficit }: { target
   };
 
   return <section className="space-y-5">
-    <PremiumCard className="flex flex-col gap-4 p-6 lg:flex-row lg:items-center lg:justify-between"><div><p className="text-sm font-bold uppercase tracking-wide text-emerald-600">Tus comidas del día</p><h2 className="mt-1 text-2xl font-bold text-slate-900">Registra lo que vas a comer</h2><p className="mt-1 text-sm text-slate-500">El servidor genera, calcula y ajusta el plan; esta pantalla únicamente muestra y edita tus elecciones.</p></div><div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap"><select aria-label="Formato del plan de comidas" disabled={busy} value={mealFormat} onChange={(event) => setMealFormat(event.target.value === 'six' ? 'six' : 'three')} className="min-h-11 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800"><option value="three">3 comidas</option><option value="six">6 comidas</option></select><PremiumButton disabled={busy} onClick={generate} icon="sparkles" variant="success">{busy ? 'Calculando…' : 'Generar plan saludable'}</PremiumButton><PremiumButton disabled={busy} onClick={rebalance} icon="balance">Ajustar a mis metas</PremiumButton><PremiumButton disabled={busy} onClick={create} icon="add" variant="secondary">Nueva comida</PremiumButton></div></PremiumCard>
+    <PremiumCard className="flex flex-col gap-4 p-6 lg:flex-row lg:items-center lg:justify-between"><div><p className="text-sm font-bold uppercase tracking-wide text-emerald-600">Tus comidas del día</p><h2 className="mt-1 text-2xl font-bold text-slate-900">Registra lo que vas a comer</h2><p className="mt-1 text-sm text-slate-500">El servidor genera, calcula y ajusta el plan; esta pantalla únicamente muestra y edita tus elecciones.</p></div><div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap"><select aria-label="Formato del plan de comidas" disabled={busy} value={mealFormat} onChange={(event) => setMealFormat(event.target.value as MealPlanFormat)} className="min-h-11 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800">{formats.map((format) => <option key={format.value} value={format.value}>{format.label}</option>)}</select><PremiumButton disabled={busy} onClick={generate} icon="sparkles" variant="success">{busy ? 'Calculando…' : 'Generar plan saludable'}</PremiumButton><PremiumButton disabled={busy} onClick={rebalance} icon="balance">Ajustar a mis metas</PremiumButton><PremiumButton disabled={busy} onClick={create} icon="add" variant="secondary">Nueva comida</PremiumButton></div></PremiumCard>
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5"><Summary label="Calorías" value={`${plan.totals.calories} / ${targets.calories} kcal`} warn={plan.totals.calories > targets.calories * 1.05} /><Summary label="Restantes" value={`${Math.round(targets.calories - plan.totals.calories)} kcal`} warn={plan.totals.calories > targets.calories} /><Summary label="Proteína" value={`${plan.totals.protein.toFixed(1)} / ${targets.protein} g`} /><Summary label="Carbohidratos" value={`${plan.totals.carbs.toFixed(1)} / ${targets.carbs} g`} /><Summary label="Grasas" value={`${plan.totals.fat.toFixed(1)} / ${targets.fat} g`} /></div>
     {message && <PremiumNotice tone="success">{message}</PremiumNotice>}
     <div className="space-y-5">{meals.map((meal) => <MealCard key={meal.server.id} meal={meal} catalog={catalog} busy={busy} onChange={(patch) => patchMeal(meal.server.id, patch)} onSave={() => save(meal)} onDelete={() => remove(meal.server.id)} />)}</div>

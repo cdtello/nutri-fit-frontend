@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import ExerciseDemoCard from "./ExerciseDemoCard";
-import { equipmentLabel } from "../../modules/wellness/labels";
 import type {
   ExerciseItem,
   TrainingPlan,
@@ -70,9 +69,9 @@ export default function TrainingBlock({
     (!block.loadLabel && block.note) ||
     (combined
       ? exercises
-          .map((exercise) => equipmentLabel(exercise.equipment))
+          .map((exercise) => exercise.equipmentLabel)
           .join(" + ")
-      : equipmentLabel(exercises[0]?.equipment ?? ""));
+      : exercises[0]?.equipmentLabel);
   const restSeconds = block.restSeconds ?? presentation.defaults.restSeconds;
   const rest = block.restLabel ?? `${restSeconds} s`;
   const caloriesPerRound = block.estimatedCaloriesPerRound;

@@ -27,4 +27,14 @@ export interface ProfileRequest {
   weightKg?: number;
 }
 
+export interface ProfileOption {
+  value: string;
+  label: string;
+}
+
+export interface ProfileOptions {
+  fitnessGoals: ProfileOption[];
+  activityLevels: ProfileOption[];
+}
+
 export type AuthUser = User;
